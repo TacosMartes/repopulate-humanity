@@ -5,20 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repopulate Humanity</title>
 <style>
-body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;background:#0b1020;color:#eef2ff;font-family:system-ui,sans-serif;text-align:center;padding:1rem}
+body{margin:0;min-height:100dvh;background:#0b1020;color:#eef2ff;font-family:system-ui,sans-serif;overflow:hidden}
+#inicio{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;text-align:center;padding:1rem}
 h1{font-size:clamp(2rem,8vw,4rem);margin:0}
-p{opacity:.85;margin:0}
 #jugar{background:#37d67a;color:#06240f;border:none;border-radius:999px;padding:1rem 3rem;font-size:1.4rem;font-weight:800;cursor:pointer}
-#jugar:active{transform:scale(.96)}
+#juego{position:fixed;inset:0;display:none}
+#ayuda{position:fixed;left:1rem;bottom:1rem;background:rgba(0,0,0,.55);padding:.7rem 1rem;border-radius:.8rem;font-size:.95rem}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
+<div id="inicio">
 <h1>🌍 Repopulate Humanity</h1>
 <p>La humanidad casi ha desaparecido. Te toca repoblarla.</p>
 <button id="jugar">▶ Jugar</button>
-<script>
-document.getElementById('jugar').addEventListener('click',function(){
-  document.body.innerHTML='<h1>🌍 Repopulate Humanity</h1><p>Próximamente…</p>';
+</div>
+<div id="juego"></div>
+<script type="module">
+import * as THREE from 'three';
+document.getElementById('jugar').addEventListener('click',()=>{
+  document.getElementById('inicio').style.display='none';
+  const zona=document.getElementById('juego'); zona.style.display='block';
+  const ayuda=document.createElement('div'); ayuda.id='ayuda';
+  ayuda.textContent='Arrastra para mirar · Rueda o pellizca para acercar';
+  document.body.appendChild(ayuda);
+
+  const escena=new THREE.Scene();
+  escena.background=new THREE.Color(0x1a0f0a);
+  escena.fog=new THREE.Fog(0x3a1c10,60,220);
+  const camara=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,500);
+  const render=new THREE.WebGLRenderer({antialias:true});
+  render.setSize(innerWidth,innerHeight);
+  zona.appendChild(render.domElement);
+
+  escena.add(new THREE.HemisphereLight(0xffd9b0,0x401a0c,1.1));
+  const sol=new THREE.DirectionalLight(0xffe0c0,2.2);
+  sol.position.set(40,60,20); escena.add(sol);
+
+  // Plano de Marte con dunas y cráteres
+  const geo=new THREE.PlaneGeometry(240,240,110,110);
+  const pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),y=pos.getY(i);
+    let z=Math.sin(x*.08)*Math.cos(y*.06)*2.2+Math.sin(x*.025+y*.04)*3.5;
+    const d=Math.hypot(x-35,y-25); if(d<22)z-=Math.cos(d/22*Math.PI/2)*3.2;
+    const d2=Math.hypot(x+55,y+40); if(d2<16)z-=Math.cos(d2/16*Math.PI/2)*2.4;
+    pos.setZ(i,z);
+  }
+  geo.computeVertexNormals();
+  const marte=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xb5532a,roughness:1}));
+  marte.rotation.x=-Math.PI/2; escena.add(marte);
+
+  // Rocas
+  const rocaGeo=new THREE.DodecahedronGeometry(1,0);
+  const rocaMat=new THREE.MeshStandardMaterial({color:0x7a3a22,roughness:1});
+  for(let i=0;i<90;i++){
+    const r=new THREE.Mesh(rocaGeo,rocaMat);
+    const s=.3+Math.random()*1.6; r.scale.set(s,s*.7,s);
+    r.position.set((Math.random()-.5)*210,0,(Math.random()-.5)*210);
+    r.position.y=s*.25; r.rotation.y=Math.random()*Math.PI;
+    escena.add(r);
+  }
+
+  // Cámara orbital sencilla
+  let angulo=.6,alto=.75,distancia=70,arrastrando=false,px=0,py=0;
+  const el=render.domElement;
+  el.addEventListener('pointerdown',e=>{arrastrando=true;px=e.clientX;py=e.clientY;});
+  addEventListener('pointerup',()=>arrastrando=false);
+  addEventListener('pointermove',e=>{
+    if(!arrastrando)return;
+    angulo-=(e.clientX-px)*.005; alto=Math.min(1.35,Math.max(.15,alto+(e.clientY-py)*.005));
+    px=e.clientX;py=e.clientY;
+  });
+  el.addEventListener('wheel',e=>{distancia=Math.min(160,Math.max(18,distancia+e.deltaY*.05));},{passive:true});
+  addEventListener('resize',()=>{camara.aspect=innerWidth/innerHeight;camara.updateProjectionMatrix();render.setSize(innerWidth,innerHeight);});
+
+  (function animar(){
+    requestAnimationFrame(animar);
+    camara.position.set(Math.sin(angulo)*Math.cos(alto)*distancia,Math.sin(alto)*distancia,Math.cos(angulo)*Math.cos(alto)*distancia);
+    camara.lookAt(0,0,0);
+    render.render(escena,camara);
+  })();
 });
 </script>
 </body>
