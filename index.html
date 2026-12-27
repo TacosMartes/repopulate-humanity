@@ -264,5 +264,18 @@ document.getElementById('jugar').addEventListener('click',()=>{
   })();
 });
 </script>
+
+<div id="beta" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,8,18,.55);z-index:30;padding:1rem">
+  <div style="position:relative;background:#171d33;color:#fff;padding:1.6rem;border-radius:1rem;max-width:420px;text-align:center;border:1px solid rgba(120,220,255,.4)">
+    <button id="beta-x" aria-label="Cerrar" style="position:absolute;top:.5rem;right:.7rem;background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer">✕</button>
+    <h2 style="margin-top:0">🚧 Versión beta</h2>
+    <p>Este juego aún es una beta y se está trabajando en él.</p>
+  </div>
+</div>
+<script>
+document.getElementById('beta-x').addEventListener('click',function(){
+  document.getElementById('beta').style.display='none';
+});
+</script>
 </body>
 </html>
