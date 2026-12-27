@@ -27,7 +27,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   document.getElementById('inicio').style.display='none';
   const zona=document.getElementById('juego'); zona.style.display='block';
   const ayuda=document.createElement('div'); ayuda.id='ayuda';
-  ayuda.textContent='WASD para moverte · V centra el ratón en el juego · Esc lo suelta';
+  ayuda.textContent='WASD para moverte · V centra y suelta el ratón';
   document.body.appendChild(ayuda);
 
   const escena=new THREE.Scene();
@@ -43,14 +43,18 @@ document.getElementById('jugar').addEventListener('click',()=>{
   sol.position.set(40,60,20); escena.add(sol);
 
   // Plano de Marte con dunas y cráteres
+  // Altura del suelo en coordenadas del mundo (el plano girado: y local = -z)
+  function alturaTerreno(x,z){
+    const y=-z;
+    let h=Math.sin(x*.08)*Math.cos(y*.06)*2.2+Math.sin(x*.025+y*.04)*3.5;
+    const d=Math.hypot(x-35,y-25); if(d<22)h-=Math.cos(d/22*Math.PI/2)*3.2;
+    const d2=Math.hypot(x+55,y+40); if(d2<16)h-=Math.cos(d2/16*Math.PI/2)*2.4;
+    return h;
+  }
   const geo=new THREE.PlaneGeometry(240,240,110,110);
   const pos=geo.attributes.position;
   for(let i=0;i<pos.count;i++){
-    const x=pos.getX(i),y=pos.getY(i);
-    let z=Math.sin(x*.08)*Math.cos(y*.06)*2.2+Math.sin(x*.025+y*.04)*3.5;
-    const d=Math.hypot(x-35,y-25); if(d<22)z-=Math.cos(d/22*Math.PI/2)*3.2;
-    const d2=Math.hypot(x+55,y+40); if(d2<16)z-=Math.cos(d2/16*Math.PI/2)*2.4;
-    pos.setZ(i,z);
+    pos.setZ(i,alturaTerreno(pos.getX(i),-pos.getY(i)));
   }
   geo.computeVertexNormals();
   const marte=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xb5532a,roughness:1}));
@@ -100,7 +104,9 @@ document.getElementById('jugar').addEventListener('click',()=>{
 
   let ratonCentrado=false;
   addEventListener('keydown',e=>{
-    if(e.key.toLowerCase()==='v' && !ratonCentrado) el.requestPointerLock();
+    if(e.key.toLowerCase()!=='v')return;
+    if(ratonCentrado) document.exitPointerLock();
+    else { const p=el.requestPointerLock(); if(p&&p.catch)p.catch(()=>{}); }
   });
   document.addEventListener('pointerlockchange',()=>{
     ratonCentrado=document.pointerLockElement===el;
@@ -131,8 +137,10 @@ document.getElementById('jugar').addEventListener('click',()=>{
       brazoI.rotation.x=-paso; brazoD.rotation.x=paso;
     }
     personaje.visible=false;
-    camara.position.set(personaje.position.x,2.25,personaje.position.z);
-    camara.lookAt(personaje.position.x+Math.sin(angulo)*Math.cos(alto),2.25+Math.sin(alto),personaje.position.z+Math.cos(angulo)*Math.cos(alto));
+    personaje.position.y=alturaTerreno(personaje.position.x,personaje.position.z);
+    const ojos=personaje.position.y+2.25;
+    camara.position.set(personaje.position.x,ojos,personaje.position.z);
+    camara.lookAt(personaje.position.x+Math.sin(angulo)*Math.cos(alto),ojos+Math.sin(alto),personaje.position.z+Math.cos(angulo)*Math.cos(alto));
     render.render(escena,camara);
   })();
 });
