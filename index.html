@@ -78,6 +78,20 @@ document.getElementById('jugar').addEventListener('click',()=>{
   }
 
 
+
+  // Arena en el cielo: polvo marciano flotando
+  const numGranos=2500;
+  const arenaGeo=new THREE.BufferGeometry();
+  const arenaPos=new Float32Array(numGranos*3);
+  for(let i=0;i<numGranos;i++){
+    arenaPos[i*3]=(Math.random()-.5)*220;
+    arenaPos[i*3+1]=Math.random()*45;
+    arenaPos[i*3+2]=(Math.random()-.5)*220;
+  }
+  arenaGeo.setAttribute('position',new THREE.BufferAttribute(arenaPos,3));
+  const arena=new THREE.Points(arenaGeo,new THREE.PointsMaterial({color:0xe8a06a,size:.16,transparent:true,opacity:.75}));
+  escena.add(arena);
+
   // Personaje: astronauta sencillo
   const personaje=new THREE.Group();
   const traje=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.6});
@@ -156,6 +170,16 @@ document.getElementById('jugar').addEventListener('click',()=>{
     const ojos=personaje.position.y+2.25;
     camara.position.set(personaje.position.x,ojos,personaje.position.z);
     camara.lookAt(personaje.position.x+Math.sin(angulo)*Math.cos(alto),ojos+Math.sin(alto),personaje.position.z+Math.cos(angulo)*Math.cos(alto));
+    arena.position.x=personaje.position.x;
+    arena.position.z=personaje.position.z;
+    arena.rotation.y+=.0007;
+    const ap=arenaGeo.attributes.position;
+    for(let i=0;i<numGranos;i++){
+      let x=ap.getX(i)+.06;
+      if(x>110)x=-110;
+      ap.setX(i,x);
+    }
+    ap.needsUpdate=true;
     render.render(escena,camara);
   })();
 });
