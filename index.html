@@ -27,7 +27,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   document.getElementById('inicio').style.display='none';
   const zona=document.getElementById('juego'); zona.style.display='block';
   const ayuda=document.createElement('div'); ayuda.id='ayuda';
-  ayuda.textContent='WASD o flechas para moverte · Arrastra para girar la cámara';
+  ayuda.textContent='WASD o flechas para moverte · Arrastra para mirar desde el casco';
   document.body.appendChild(ayuda);
 
   const escena=new THREE.Scene();
@@ -88,13 +88,13 @@ document.getElementById('jugar').addEventListener('click',()=>{
   addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=false);
 
   // Cámara orbital sencilla
-  let angulo=.6,alto=.55,distancia=16,arrastrando=false,px=0,py=0;
+  let angulo=0,alto=0,distancia=0,arrastrando=false,px=0,py=0;
   const el=render.domElement;
   el.addEventListener('pointerdown',e=>{arrastrando=true;px=e.clientX;py=e.clientY;});
   addEventListener('pointerup',()=>arrastrando=false);
   addEventListener('pointermove',e=>{
     if(!arrastrando)return;
-    angulo-=(e.clientX-px)*.005; alto=Math.min(1.35,Math.max(.15,alto+(e.clientY-py)*.005));
+    angulo-=(e.clientX-px)*.005; alto=Math.min(1.2,Math.max(-1.2,alto-(e.clientY-py)*.005));
     px=e.clientX;py=e.clientY;
   });
   el.addEventListener('wheel',e=>{distancia=Math.min(60,Math.max(7,distancia+e.deltaY*.03));},{passive:true});
@@ -117,9 +117,9 @@ document.getElementById('jugar').addEventListener('click',()=>{
       piernaI.rotation.x=paso; piernaD.rotation.x=-paso;
       brazoI.rotation.x=-paso; brazoD.rotation.x=paso;
     }
-    const objetivo=personaje.position.clone(); objetivo.y+=2;
-    camara.position.set(objetivo.x+Math.sin(angulo)*Math.cos(alto)*distancia,objetivo.y+Math.sin(alto)*distancia,objetivo.z+Math.cos(angulo)*Math.cos(alto)*distancia);
-    camara.lookAt(objetivo);
+    personaje.visible=false;
+    camara.position.set(personaje.position.x,2.25,personaje.position.z);
+    camara.lookAt(personaje.position.x+Math.sin(angulo)*Math.cos(alto),2.25+Math.sin(alto),personaje.position.z+Math.cos(angulo)*Math.cos(alto));
     render.render(escena,camara);
   })();
 });
