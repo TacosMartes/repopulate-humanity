@@ -258,13 +258,22 @@ document.getElementById('jugar').addEventListener('click',()=>{
   addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=false);
 
   // Cámara orbital sencilla
-  let angulo=0,alto=0,distancia=0,arrastrando=false,px=0,py=0;
+  let angulo=0,alto=0,distancia=0,arrastrando=false,px=0,py=0,idMirar=null;
   const el=render.domElement;
-  el.addEventListener('pointerdown',e=>{arrastrando=true;px=e.clientX;py=e.clientY;});
-  addEventListener('pointerup',()=>arrastrando=false);
-  addEventListener('pointermove',e=>{
-    if(!arrastrando)return;
-    angulo-=(e.clientX-px)*.005; alto=Math.min(1.2,Math.max(-1.2,alto-(e.clientY-py)*.005));
+  el.style.touchAction='none';
+  el.addEventListener('pointerdown',e=>{
+    if(idMirar!==null)return;
+    idMirar=e.pointerId;arrastrando=true;px=e.clientX;py=e.clientY;
+    try{el.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  const soltarMirar=e=>{if(e.pointerId===idMirar){idMirar=null;arrastrando=false;}};
+  el.addEventListener('pointerup',soltarMirar);
+  el.addEventListener('pointercancel',soltarMirar);
+  el.addEventListener('pointermove',e=>{
+    if(!arrastrando||e.pointerId!==idMirar)return;
+    const dx=e.clientX-px,dy=e.clientY-py;
+    if(Math.abs(dx)>80||Math.abs(dy)>80){px=e.clientX;py=e.clientY;return;}
+    angulo-=dx*.0045; alto=Math.min(1.2,Math.max(-1.2,alto-dy*.0045));
     px=e.clientX;py=e.clientY;
   });
 
