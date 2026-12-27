@@ -183,7 +183,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   let energia=100, agotado=false;
 
   // Inventario (Q) y barra rápida de objetos (1-5)
-  const objetos=['🔦 Linterna','⛏️ Pico','🧪 Muestra','🔋 Batería','🩹 Botiquín'];
+  const objetos=['','','','',''];
   let seleccionado=0;
   const rapida=document.createElement('div');
   rapida.style.cssText='position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);display:flex;gap:.35rem;background:rgba(8,30,44,.72);padding:.45rem;border-radius:1rem;border:1px solid rgba(120,220,255,.45);box-shadow:0 0 18px rgba(60,200,255,.35)';
@@ -199,7 +199,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   const inventario=document.createElement('div');
   inventario.style.cssText='position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,18,.72);z-index:20';
   inventario.innerHTML='<div style="background:#171d33;padding:1.4rem;border-radius:1rem;min-width:280px;color:#fff"><h2 style="margin-top:0">🎒 Inventario</h2>'+
-    objetos.map(o=>'<div style="padding:.55rem .7rem;background:rgba(255,255,255,.08);border-radius:.6rem;margin:.4rem 0">'+o+'</div>').join('')+
+    objetos.map(o=>'<div style="padding:.55rem .7rem;background:rgba(255,255,255,.08);border-radius:.6rem;margin:.4rem 0;min-height:1.2rem">'+(o||'&nbsp;')+'</div>').join('')+
     '<p style="opacity:.8">Pulsa Q para cerrar · 1-5 para elegir objeto</p></div>';
   document.body.appendChild(inventario);
   let inventarioAbierto=false;
