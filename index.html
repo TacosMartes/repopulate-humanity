@@ -159,6 +159,10 @@ document.getElementById('jugar').addEventListener('click',()=>{
   capsula.scale.set(2.6,2.6,2.6);
   escena.add(capsula);
   let dentroCapsula=false, puertaAbierta=0;
+    if(!enCueva&&!dentroCapsula)for(const [ex,ez] of entradasCueva){
+      if(Math.hypot(personaje.position.x-ex,personaje.position.z-ez)<3.4){bajarCueva();break;}
+    }
+    if(enCueva&&Math.hypot(personaje.position.x,personaje.position.z-80)<3.4)subirCueva();
   const avisoCapsula=document.createElement('div');
   avisoCapsula.style.cssText='position:fixed;left:50%;bottom:9rem;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;padding:.6rem 1.1rem;border-radius:999px;display:none;z-index:16;white-space:nowrap';
   document.body.appendChild(avisoCapsula);
@@ -191,6 +195,59 @@ document.getElementById('jugar').addEventListener('click',()=>{
     o.rotation.y=Math.random()*Math.PI;
     escena.add(o);
   }
+
+  // Capas hacia abajo: entradas a cuevas subterráneas
+  const entradasCueva=[[60,60],[-140,90],[120,-160]];
+  for(const [ex,ez] of entradasCueva){
+    const ey=alturaTerreno(ex,ez);
+    const agujero=new THREE.Mesh(new THREE.CircleGeometry(4.2,28),new THREE.MeshBasicMaterial({color:0x050202}));
+    agujero.rotation.x=-Math.PI/2; agujero.position.set(ex,ey+.12,ez); escena.add(agujero);
+    for(let i=0;i<9;i++){
+      const a=i/9*Math.PI*2;
+      const r=new THREE.Mesh(rocaGeo,rocaMat);
+      const sr=.8+Math.random()*1.4; r.scale.set(sr,sr*.8,sr);
+      r.position.set(ex+Math.cos(a)*4.6,ey+sr*.3,ez+Math.sin(a)*4.6);
+      escena.add(r);
+    }
+  }
+  // Caverna subterránea (capa de abajo)
+  const cueva=new THREE.Group(); cueva.position.set(0,-42,0); escena.add(cueva);
+  const sueloCueva=new THREE.Mesh(new THREE.CircleGeometry(90,40),new THREE.MeshStandardMaterial({color:0x4a2c1c,roughness:1}));
+  sueloCueva.rotation.x=-Math.PI/2; cueva.add(sueloCueva);
+  const paredCueva=new THREE.Mesh(new THREE.CylinderGeometry(90,90,34,40,1,true),new THREE.MeshStandardMaterial({color:0x3a2115,roughness:1,side:THREE.DoubleSide}));
+  paredCueva.position.y=17; cueva.add(paredCueva);
+  const techoCueva=new THREE.Mesh(new THREE.CircleGeometry(90,40),new THREE.MeshStandardMaterial({color:0x2e1a10,roughness:1,side:THREE.DoubleSide}));
+  techoCueva.rotation.x=Math.PI/2; techoCueva.position.y=34; cueva.add(techoCueva);
+  for(let i=0;i<70;i++){
+    const est=new THREE.Mesh(new THREE.ConeGeometry(.8+Math.random()*1.6,4+Math.random()*7,7),rocaMat);
+    const a=Math.random()*Math.PI*2,d=Math.random()*82;
+    est.position.set(Math.cos(a)*d,31,Math.sin(a)*d); est.rotation.x=Math.PI;
+    cueva.add(est);
+    const est2=new THREE.Mesh(new THREE.ConeGeometry(.7+Math.random()*1.4,3+Math.random()*5,7),rocaMat);
+    const a2=Math.random()*Math.PI*2,d2=12+Math.random()*74;
+    est2.position.set(Math.cos(a2)*d2,1.6,Math.sin(a2)*d2);
+    cueva.add(est2);
+  }
+  const cristalMat=new THREE.MeshStandardMaterial({color:0x54d8ff,emissive:0x1e9fd8,emissiveIntensity:1.6,roughness:.2});
+  for(let i=0;i<45;i++){
+    const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.5+Math.random()*.7,0),cristalMat);
+    const a=Math.random()*Math.PI*2,d=8+Math.random()*76;
+    cr.position.set(Math.cos(a)*d,.8,Math.sin(a)*d);
+    cr.rotation.set(Math.random(),Math.random(),Math.random());
+    cueva.add(cr);
+  }
+  for(let i=0;i<40;i++){
+    const t=new THREE.Mesh(new THREE.DodecahedronGeometry(.55,0),titanioMat);
+    const a=Math.random()*Math.PI*2,d=6+Math.random()*78;
+    t.position.set(Math.cos(a)*d,.35,Math.sin(a)*d);
+    cueva.add(t);
+  }
+  const luzCueva=new THREE.PointLight(0x54d8ff,900,190); luzCueva.position.set(0,20,0); cueva.add(luzCueva);
+  const salidaCueva=new THREE.Mesh(new THREE.TorusGeometry(2.6,.28,10,28),cristalMat);
+  salidaCueva.position.set(0,3,80); cueva.add(salidaCueva);
+  let enCueva=false;
+  function bajarCueva(){enCueva=true;personaje.position.set(0,-42,68);angulo=Math.PI;}
+  function subirCueva(){enCueva=false;personaje.position.set(entradasCueva[0][0]+8,personaje.position.y,entradasCueva[0][1]+8);}
   // Arena en el cielo: polvo marciano flotando
   const numGranos=2500;
   const arenaGeo=new THREE.BufferGeometry();
@@ -410,6 +467,10 @@ document.getElementById('jugar').addEventListener('click',()=>{
       if(saltoY<=0){saltoY=0;velocidadSalto=0;enSuelo=true;}
     }
     puertaAbierta=0;
+    if(!enCueva&&!dentroCapsula)for(const [ex,ez] of entradasCueva){
+      if(Math.hypot(personaje.position.x-ex,personaje.position.z-ez)<3.4){bajarCueva();break;}
+    }
+    if(enCueva&&Math.hypot(personaje.position.x,personaje.position.z-80)<3.4)subirCueva();
     bisagra.rotation.y=puertaAbierta;
     holo.rotation.y+=.03; holo.position.y=.55+Math.sin(performance.now()*.003)*.04;
     baliza.material.emissiveIntensity=(Math.sin(performance.now()*.006)>0)?2.4:.2;
@@ -420,6 +481,11 @@ document.getElementById('jugar').addEventListener('click',()=>{
       const dx=personaje.position.x-6,dz=personaje.position.z-8,d=Math.hypot(dx,dz);
       if(d>4.7){personaje.position.x=6+dx/d*4.7;personaje.position.z=8+dz/d*4.7;}
       personaje.position.y=alturaTerreno(6,8)+2.75+saltoY;
+    }
+    else if(enCueva){
+      const d=Math.hypot(personaje.position.x,personaje.position.z);
+      if(d>84){personaje.position.x*=84/d;personaje.position.z*=84/d;}
+      personaje.position.y=-42+saltoY;
     }
     else personaje.position.y=alturaTerreno(personaje.position.x,personaje.position.z)+saltoY;
     const ojos=personaje.position.y+2.25;
