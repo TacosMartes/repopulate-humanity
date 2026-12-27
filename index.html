@@ -84,12 +84,12 @@ document.getElementById('jugar').addEventListener('click',()=>{
 
 
 
-  const oscuroNave=new THREE.MeshStandardMaterial({color:0x2c313a,roughness:.6,metalness:.4});
-  const naranjaNave=new THREE.MeshStandardMaterial({color:0xff7a1a,roughness:.5});
+  const oscuroNave=new THREE.MeshStandardMaterial({color:0x2c313a,roughness:.6,metalness:.4,side:THREE.DoubleSide});
+  const naranjaNave=new THREE.MeshStandardMaterial({color:0xff7a1a,roughness:.5,side:THREE.DoubleSide});
   // Cápsula salvavidas donde empiezas: detallada y se puede entrar
   const capsula=new THREE.Group();
-  const blancoCapsula=new THREE.MeshStandardMaterial({color:0xf4f4f6,roughness:.35,metalness:.35});
-  const interiorMat=new THREE.MeshStandardMaterial({color:0x2a3140,roughness:.8});
+  const blancoCapsula=new THREE.MeshStandardMaterial({color:0xf4f4f6,roughness:.35,metalness:.35,side:THREE.DoubleSide});
+  const interiorMat=new THREE.MeshStandardMaterial({color:0x2a3140,roughness:.8,side:THREE.DoubleSide});
   function parteCapsula(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);capsula.add(m);return m;}
   // Cuerpo principal y cúpula
   parteCapsula(new THREE.CylinderGeometry(2.3,2.6,3.4,28),blancoCapsula,0,2.4,0);
