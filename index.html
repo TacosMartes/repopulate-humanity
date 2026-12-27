@@ -112,7 +112,10 @@ document.getElementById('jugar').addEventListener('click',()=>{
   function parteCapsula(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);capsula.add(m);return m;}
   // Cuerpo principal y cúpula
   parteCapsula(new THREE.CylinderGeometry(2.3,2.6,3.4,28),blancoCapsula,0,2.4,0);
-  parteCapsula(new THREE.SphereGeometry(2.3,28,16,0,Math.PI*2,0,Math.PI/2),blancoCapsula,0,4.1,0);
+  parteCapsula(new THREE.SphereGeometry(2.3,28,16,0,Math.PI*2,0,Math.PI/2),naranjaNave,0,4.1,0);
+  parteCapsula(new THREE.CylinderGeometry(1.05,1.25,.55,24),blancoCapsula,0,6.15,0);
+  parteCapsula(new THREE.TorusGeometry(1.02,.09,8,28),oscuroNave,0,6.45,0).rotation.x=Math.PI/2;
+  parteCapsula(new THREE.CylinderGeometry(2.62,2.75,.7,28),naranjaNave,0,.95,0);
   parteCapsula(new THREE.TorusGeometry(2.42,.2,10,32),naranjaNave,0,3.6,0).rotation.x=Math.PI/2;
   parteCapsula(new THREE.TorusGeometry(2.58,.16,10,32),oscuroNave,0,.85,0).rotation.x=Math.PI/2;
   // Interior visible por la puerta: suelo, asiento, consola con pantallas y luz
@@ -139,6 +142,10 @@ document.getElementById('jugar').addEventListener('click',()=>{
   }
   parteCapsula(new THREE.CylinderGeometry(.05,.05,1.7,8),oscuroNave,0,6.1,0);
   const baliza=parteCapsula(new THREE.SphereGeometry(.17,14,10),new THREE.MeshStandardMaterial({color:0xff3b30,emissive:0xff3b30,emissiveIntensity:2}),0,7,0);
+  for(const lado of[-1,1]){
+    parteCapsula(new THREE.CapsuleGeometry(.62,2.1,8,18),blancoCapsula,2.75*lado,1.7,0).rotation.z=Math.PI/2.6*lado;
+    parteCapsula(new THREE.TorusGeometry(.63,.12,8,20),naranjaNave,3.15*lado,1.05,0).rotation.y=Math.PI/2;
+  }
   // Patas de aterrizaje y rampa
   for(let i=0;i<4;i++){
     const a=i*Math.PI/2+.78;
@@ -150,7 +157,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   rampa.rotation.x=.32;
   // Puerta con bisagra que se abre
   const bisagra=new THREE.Group(); bisagra.position.set(-.85,1.15,2.42); capsula.add(bisagra);
-  const puertaCapsula=new THREE.Mesh(new THREE.BoxGeometry(1.7,2.9,.16),blancoCapsula);
+  const puertaCapsula=new THREE.Mesh(new THREE.BoxGeometry(1.7,2.9,.16),naranjaNave);
   puertaCapsula.position.set(.85,1.45,0); bisagra.add(puertaCapsula);
   const ojoPuerta=new THREE.Mesh(new THREE.CircleGeometry(.42,24),pantallaMat);
   ojoPuerta.position.set(.85,2.15,.1); bisagra.add(ojoPuerta);
