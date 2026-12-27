@@ -177,7 +177,8 @@ document.getElementById('jugar').addEventListener('click',()=>{
   let saltoY=0,velocidadSalto=0,enSuelo=true;
   (function animar(){
     requestAnimationFrame(animar);
-    const velocidad=.28;
+    const corriendo=teclas['shift'];
+    const velocidad=corriendo?.62:.28;
     let mx=0,mz=0;
     if(teclas['w']||teclas['arrowup'])mz+=1;
     if(teclas['s']||teclas['arrowdown'])mz-=1;
@@ -190,7 +191,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
       personaje.position.x=Math.max(-860,Math.min(860,personaje.position.x));
       personaje.position.z=Math.max(-860,Math.min(860,personaje.position.z));
       personaje.rotation.y=dir;
-      const paso=Math.sin(performance.now()*.012)*.55;
+      const paso=Math.sin(performance.now()*(corriendo?.02:.012))*(corriendo?.85:.55);
       piernaI.rotation.x=paso; piernaD.rotation.x=-paso;
       brazoI.rotation.x=-paso; brazoD.rotation.x=paso;
     }
