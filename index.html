@@ -119,6 +119,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   el.addEventListener('wheel',e=>{distancia=Math.min(60,Math.max(7,distancia+e.deltaY*.03));},{passive:true});
   addEventListener('resize',()=>{camara.aspect=innerWidth/innerHeight;camara.updateProjectionMatrix();render.setSize(innerWidth,innerHeight);});
 
+  let saltoY=0,velocidadSalto=0,enSuelo=true;
   (function animar(){
     requestAnimationFrame(animar);
     const velocidad=.28;
@@ -136,8 +137,14 @@ document.getElementById('jugar').addEventListener('click',()=>{
       piernaI.rotation.x=paso; piernaD.rotation.x=-paso;
       brazoI.rotation.x=-paso; brazoD.rotation.x=paso;
     }
+    if((teclas[' ']||teclas['spacebar'])&&enSuelo){velocidadSalto=.32;enSuelo=false;}
+    if(!enSuelo){
+      saltoY+=velocidadSalto;
+      velocidadSalto-=.018;
+      if(saltoY<=0){saltoY=0;velocidadSalto=0;enSuelo=true;}
+    }
     personaje.visible=false;
-    personaje.position.y=alturaTerreno(personaje.position.x,personaje.position.z);
+    personaje.position.y=alturaTerreno(personaje.position.x,personaje.position.z)+saltoY;
     const ojos=personaje.position.y+2.25;
     camara.position.set(personaje.position.x,ojos,personaje.position.z);
     camara.lookAt(personaje.position.x+Math.sin(angulo)*Math.cos(alto),ojos+Math.sin(alto),personaje.position.z+Math.cos(angulo)*Math.cos(alto));
