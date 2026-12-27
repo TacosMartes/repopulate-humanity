@@ -174,10 +174,22 @@ document.getElementById('jugar').addEventListener('click',()=>{
   el.addEventListener('wheel',e=>{distancia=Math.min(60,Math.max(7,distancia+e.deltaY*.03));},{passive:true});
   addEventListener('resize',()=>{camara.aspect=innerWidth/innerHeight;camara.updateProjectionMatrix();render.setSize(innerWidth,innerHeight);});
 
+
+  const barra=document.createElement('div');
+  barra.style.cssText='position:fixed;left:1rem;top:1rem;width:240px;height:18px;background:rgba(0,0,0,.55);border-radius:999px;overflow:hidden';
+  const relleno=document.createElement('div');
+  relleno.style.cssText='height:100%;width:100%;background:#37d67a;border-radius:999px;transition:width .1s';
+  barra.appendChild(relleno); document.body.appendChild(barra);
+  let energia=100;
   let saltoY=0,velocidadSalto=0,enSuelo=true;
   (function animar(){
     requestAnimationFrame(animar);
-    const corriendo=teclas['shift'];
+    const quiereCorrer=teclas['shift']&&(teclas['w']||teclas['a']||teclas['s']||teclas['d']);
+    if(quiereCorrer&&energia>0)energia=Math.max(0,energia-.45);
+    else energia=Math.min(100,energia+.22);
+    relleno.style.width=energia+'%';
+    relleno.style.background=energia<25?'#e5484d':'#37d67a';
+    const corriendo=quiereCorrer&&energia>0;
     const velocidad=corriendo?.62:.28;
     let mx=0,mz=0;
     if(teclas['w']||teclas['arrowup'])mz+=1;
