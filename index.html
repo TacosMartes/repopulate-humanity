@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Repopulate Humanity</title>
 <style>
-body{margin:0;min-height:100dvh;background:#0b1020;color:#eef2ff;font-family:system-ui,sans-serif;overflow:hidden}
+body{touch-action:none;-webkit-user-select:none;user-select:none;margin:0;min-height:100dvh;background:#0b1020;color:#eef2ff;font-family:system-ui,sans-serif;overflow:hidden}
 #inicio{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;text-align:center;padding:1rem}
 h1{font-size:clamp(2rem,8vw,4rem);margin:0}
 #jugar{background:#37d67a;color:#06240f;border:none;border-radius:999px;padding:1rem 3rem;font-size:1.4rem;font-weight:800;cursor:pointer}
@@ -27,7 +27,9 @@ document.getElementById('jugar').addEventListener('click',()=>{
   document.getElementById('inicio').style.display='none';
   const zona=document.getElementById('juego'); zona.style.display='block';
   const ayuda=document.createElement('div'); ayuda.id='ayuda';
-  ayuda.textContent='WASD para moverte · V centra y suelta el ratón';
+  const esMovil=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+  ayuda.textContent=esMovil?'Joystick para moverte · arrastra para mirar':'WASD para moverte · V centra y suelta el ratón';
+  if(esMovil)ayuda.style.bottom='8.5rem';
   document.body.appendChild(ayuda);
 
   const escena=new THREE.Scene();
@@ -192,6 +194,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   escena.add(personaje);
 
   const teclas={};
+  const tactil={x:0,y:0,correr:false,saltar:false};
   addEventListener('keydown',e=>teclas[e.key.toLowerCase()]=true);
   addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=false);
 
@@ -240,6 +243,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
     const c=document.createElement('div');
     c.innerHTML='<div style="font-size:1.7rem;line-height:1">'+o.split(' ')[0]+'</div><div style="font-size:.68rem;opacity:.9">'+o.split(' ').slice(1).join(' ')+'</div><div style="position:absolute;top:.18rem;left:.35rem;font-size:.65rem;color:#9fe8ff">'+(i+1)+'</div>';
     c.style.cssText='position:relative;width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(16,70,95,.55);color:#e8fbff;border-radius:.8rem;border:2px solid rgba(120,220,255,.25)';
+    c.addEventListener('pointerdown',()=>{seleccionado=i;pintarRapida();});
     rapida.appendChild(c); return c;
   });
   document.body.appendChild(rapida);
@@ -258,10 +262,49 @@ document.getElementById('jugar').addEventListener('click',()=>{
     const n=parseInt(t);
     if(n>=1&&n<=objetos.length){seleccionado=n-1;pintarRapida();}
   });
+  
+  // Versión móvil: joystick, mirar arrastrando y botones táctiles
+  if(esMovil){
+    const joy=document.createElement('div');
+    joy.style.cssText='position:fixed;left:1.2rem;bottom:8.5rem;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);z-index:15;touch-action:none';
+    const palo=document.createElement('div');
+    palo.style.cssText='position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.55);transform:translate(-50%,-50%)';
+    joy.appendChild(palo); document.body.appendChild(joy);
+    let joyId=null;
+    function moverPalo(e){
+      const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+      let dx=e.clientX-cx,dy=e.clientY-cy;
+      const d=Math.hypot(dx,dy),max=48;
+      if(d>max){dx*=max/d;dy*=max/d;}
+      palo.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
+      tactil.x=dx/max; tactil.y=-dy/max;
+      if(Math.abs(tactil.x)<.15)tactil.x=0;
+      if(Math.abs(tactil.y)<.15)tactil.y=0;
+    }
+    joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);moverPalo(e);e.stopPropagation();});
+    joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moverPalo(e);});
+    const soltarJoy=e=>{if(e.pointerId!==joyId)return;joyId=null;tactil.x=0;tactil.y=0;palo.style.transform='translate(-50%,-50%)';};
+    joy.addEventListener('pointerup',soltarJoy); joy.addEventListener('pointercancel',soltarJoy);
+    function botonTactil(texto,css,alPulsar,alSoltar){
+      const b=document.createElement('button');
+      b.textContent=texto;
+      b.style.cssText='position:fixed;z-index:15;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font-size:1.5rem;touch-action:none;'+css;
+      b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();alPulsar();});
+      if(alSoltar){b.addEventListener('pointerup',alSoltar);b.addEventListener('pointercancel',alSoltar);b.addEventListener('pointerleave',alSoltar);}
+      document.body.appendChild(b); return b;
+    }
+    botonTactil('⬆️','right:1.2rem;bottom:10.5rem',()=>tactil.saltar=true,()=>tactil.saltar=false);
+    botonTactil('🏃','right:6rem;bottom:8.5rem',()=>tactil.correr=true,()=>tactil.correr=false);
+    botonTactil('🎒','right:1.2rem;top:1rem;width:52px;height:52px;font-size:1.2rem',()=>{inventarioAbierto=!inventarioAbierto;inventario.style.display=inventarioAbierto?'flex':'none';});
+    // Barra de objetos y energía más pequeñas en móvil
+    rapida.style.transform='translateX(-50%) scale(.78)';
+    rapida.style.bottom='.2rem';
+    barra.style.bottom='4.2rem';
+  }
   let saltoY=0,velocidadSalto=0,enSuelo=true;
   (function animar(){
     requestAnimationFrame(animar);
-    const quiereCorrer=teclas['shift']&&(teclas['w']||teclas['a']||teclas['s']||teclas['d']);
+    const quiereCorrer=(teclas['shift']||tactil.correr)&&(teclas['w']||teclas['a']||teclas['s']||teclas['d']||tactil.x||tactil.y);
     if(energia<=0)agotado=true;
     if(agotado&&energia>=35)agotado=false;
     if(quiereCorrer&&!agotado)energia=Math.max(0,energia-.45);
@@ -275,6 +318,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
     if(teclas['s']||teclas['arrowdown'])mz-=1;
     if(teclas['a']||teclas['arrowleft'])mx+=1;
     if(teclas['d']||teclas['arrowright'])mx-=1;
+    mx-=tactil.x; mz+=tactil.y;
     if(mx||mz){
       const dir=Math.atan2(mx,mz)+angulo;
       personaje.position.x+=Math.sin(dir)*velocidad;
@@ -286,7 +330,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
       piernaI.rotation.x=paso; piernaD.rotation.x=-paso;
       brazoI.rotation.x=-paso; brazoD.rotation.x=paso;
     }
-    if((teclas[' ']||teclas['spacebar'])&&enSuelo){velocidadSalto=.32;enSuelo=false;}
+    if((teclas[' ']||teclas['spacebar']||tactil.saltar)&&enSuelo){velocidadSalto=.32;enSuelo=false;}
     if(!enSuelo){
       piernaI.rotation.x=-.7; piernaD.rotation.x=.45;
       brazoI.rotation.x=-1.9; brazoD.rotation.x=-1.9;
