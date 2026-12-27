@@ -49,6 +49,12 @@ document.getElementById('jugar').addEventListener('click',()=>{
     let h=Math.sin(x*.08)*Math.cos(y*.06)*2.2+Math.sin(x*.025+y*.04)*3.5;
     const d=Math.hypot(x-35,y-25); if(d<22)h-=Math.cos(d/22*Math.PI/2)*3.2;
     const d2=Math.hypot(x+55,y+40); if(d2<16)h-=Math.cos(d2/16*Math.PI/2)*2.4;
+    // Montaña en el borde del mapa
+    const borde=Math.max(Math.abs(x),Math.abs(z));
+    if(borde>820){
+      const t=Math.min(1,(borde-820)/180);
+      h+=t*t*160+Math.sin(x*.03)*Math.cos(z*.025)*18*t;
+    }
     return h;
   }
   const geo=new THREE.PlaneGeometry(2000,2000,220,220);
@@ -132,6 +138,8 @@ document.getElementById('jugar').addEventListener('click',()=>{
       const dir=Math.atan2(mx,mz)+angulo;
       personaje.position.x+=Math.sin(dir)*velocidad;
       personaje.position.z+=Math.cos(dir)*velocidad;
+      personaje.position.x=Math.max(-860,Math.min(860,personaje.position.x));
+      personaje.position.z=Math.max(-860,Math.min(860,personaje.position.z));
       personaje.rotation.y=dir;
       const paso=Math.sin(performance.now()*.012)*.55;
       piernaI.rotation.x=paso; piernaD.rotation.x=-paso;
