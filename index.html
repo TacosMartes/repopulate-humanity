@@ -27,7 +27,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   document.getElementById('inicio').style.display='none';
   const zona=document.getElementById('juego'); zona.style.display='block';
   const ayuda=document.createElement('div'); ayuda.id='ayuda';
-  ayuda.textContent='Arrastra para mirar · Rueda o pellizca para acercar';
+  ayuda.textContent='WASD o flechas para moverte · Arrastra para girar la cámara';
   document.body.appendChild(ayuda);
 
   const escena=new THREE.Scene();
@@ -67,8 +67,28 @@ document.getElementById('jugar').addEventListener('click',()=>{
     escena.add(r);
   }
 
+
+  // Personaje: astronauta sencillo
+  const personaje=new THREE.Group();
+  const traje=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.6});
+  const acento=new THREE.MeshStandardMaterial({color:0xff7a1a,roughness:.6});
+  const cuerpo=new THREE.Mesh(new THREE.CapsuleGeometry(.55,.8,6,14),traje); cuerpo.position.y=1.25; personaje.add(cuerpo);
+  const casco=new THREE.Mesh(new THREE.SphereGeometry(.48,24,18),new THREE.MeshStandardMaterial({color:0x9fd8ff,roughness:.15,metalness:.2}));
+  casco.position.y=2.25; personaje.add(casco);
+  const mochila=new THREE.Mesh(new THREE.BoxGeometry(.8,1.1,.45),acento); mochila.position.set(0,1.45,-.62); personaje.add(mochila);
+  const piernaI=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.6,4,10),traje); piernaI.position.set(-.28,.45,0); personaje.add(piernaI);
+  const piernaD=piernaI.clone(); piernaD.position.x=.28; personaje.add(piernaD);
+  const brazoI=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.55,4,10),traje); brazoI.position.set(-.78,1.45,0); personaje.add(brazoI);
+  const brazoD=brazoI.clone(); brazoD.position.x=.78; personaje.add(brazoD);
+  personaje.position.set(0,0,0);
+  escena.add(personaje);
+
+  const teclas={};
+  addEventListener('keydown',e=>teclas[e.key.toLowerCase()]=true);
+  addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=false);
+
   // Cámara orbital sencilla
-  let angulo=.6,alto=.75,distancia=70,arrastrando=false,px=0,py=0;
+  let angulo=.6,alto=.55,distancia=16,arrastrando=false,px=0,py=0;
   const el=render.domElement;
   el.addEventListener('pointerdown',e=>{arrastrando=true;px=e.clientX;py=e.clientY;});
   addEventListener('pointerup',()=>arrastrando=false);
@@ -77,13 +97,29 @@ document.getElementById('jugar').addEventListener('click',()=>{
     angulo-=(e.clientX-px)*.005; alto=Math.min(1.35,Math.max(.15,alto+(e.clientY-py)*.005));
     px=e.clientX;py=e.clientY;
   });
-  el.addEventListener('wheel',e=>{distancia=Math.min(160,Math.max(18,distancia+e.deltaY*.05));},{passive:true});
+  el.addEventListener('wheel',e=>{distancia=Math.min(60,Math.max(7,distancia+e.deltaY*.03));},{passive:true});
   addEventListener('resize',()=>{camara.aspect=innerWidth/innerHeight;camara.updateProjectionMatrix();render.setSize(innerWidth,innerHeight);});
 
   (function animar(){
     requestAnimationFrame(animar);
-    camara.position.set(Math.sin(angulo)*Math.cos(alto)*distancia,Math.sin(alto)*distancia,Math.cos(angulo)*Math.cos(alto)*distancia);
-    camara.lookAt(0,0,0);
+    const velocidad=.28;
+    let mx=0,mz=0;
+    if(teclas['w']||teclas['arrowup'])mz+=1;
+    if(teclas['s']||teclas['arrowdown'])mz-=1;
+    if(teclas['a']||teclas['arrowleft'])mx+=1;
+    if(teclas['d']||teclas['arrowright'])mx-=1;
+    if(mx||mz){
+      const dir=Math.atan2(mx,mz)+angulo;
+      personaje.position.x+=Math.sin(dir)*velocidad;
+      personaje.position.z+=Math.cos(dir)*velocidad;
+      personaje.rotation.y=dir;
+      const paso=Math.sin(performance.now()*.012)*.55;
+      piernaI.rotation.x=paso; piernaD.rotation.x=-paso;
+      brazoI.rotation.x=-paso; brazoD.rotation.x=paso;
+    }
+    const objetivo=personaje.position.clone(); objetivo.y+=2;
+    camara.position.set(objetivo.x+Math.sin(angulo)*Math.cos(alto)*distancia,objetivo.y+Math.sin(alto)*distancia,objetivo.z+Math.cos(angulo)*Math.cos(alto)*distancia);
+    camara.lookAt(objetivo);
     render.render(escena,camara);
   })();
 });
