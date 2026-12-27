@@ -388,7 +388,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
       velocidadSalto-=.018;
       if(saltoY<=0){saltoY=0;velocidadSalto=0;enSuelo=true;}
     }
-    puertaAbierta+=(((dentroCapsula||cercaCapsula())?-1.9:0)-puertaAbierta)*.08;
+    puertaAbierta=0;
     bisagra.rotation.y=puertaAbierta;
     baliza.material.emissiveIntensity=(Math.sin(performance.now()*.006)>0)?2.4:.2;
     avisoCapsula.style.display=(cercaCapsula()||dentroCapsula)?'block':'none';
