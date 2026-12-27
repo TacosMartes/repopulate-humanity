@@ -92,18 +92,53 @@ document.getElementById('jugar').addEventListener('click',()=>{
   const arena=new THREE.Points(arenaGeo,new THREE.PointsMaterial({color:0xe8a06a,size:.16,transparent:true,opacity:.75}));
   escena.add(arena);
 
-  // Personaje: astronauta sencillo
+  // Personaje: traje espacial blanco con detalles grises y rojos, como la imagen
   const personaje=new THREE.Group();
-  const traje=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.6});
-  const acento=new THREE.MeshStandardMaterial({color:0xff7a1a,roughness:.6});
-  const cuerpo=new THREE.Mesh(new THREE.CapsuleGeometry(.55,.8,6,14),traje); cuerpo.position.y=1.25; personaje.add(cuerpo);
-  const casco=new THREE.Mesh(new THREE.SphereGeometry(.48,24,18),new THREE.MeshStandardMaterial({color:0x9fd8ff,roughness:.15,metalness:.2}));
-  casco.position.y=2.25; personaje.add(casco);
-  const mochila=new THREE.Mesh(new THREE.BoxGeometry(.8,1.1,.45),acento); mochila.position.set(0,1.45,-.62); personaje.add(mochila);
-  const piernaI=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.6,4,10),traje); piernaI.position.set(-.28,.45,0); personaje.add(piernaI);
-  const piernaD=piernaI.clone(); piernaD.position.x=.28; personaje.add(piernaD);
-  const brazoI=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.55,4,10),traje); brazoI.position.set(-.78,1.45,0); personaje.add(brazoI);
-  const brazoD=brazoI.clone(); brazoD.position.x=.78; personaje.add(brazoD);
+  const traje=new THREE.MeshStandardMaterial({color:0xf4f4f6,roughness:.55});
+  const gris=new THREE.MeshStandardMaterial({color:0x3a3f47,roughness:.7});
+  const rojo=new THREE.MeshStandardMaterial({color:0xc8102e,roughness:.5});
+  const azul=new THREE.MeshStandardMaterial({color:0x0b3d91,roughness:.5});
+  const visorMat=new THREE.MeshStandardMaterial({color:0x0a0f18,roughness:.08,metalness:.55});
+  function pieza(geo,mat,x,y,z,padre){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);(padre||personaje).add(m);return m;}
+  // Torso
+  pieza(new THREE.CapsuleGeometry(.52,.62,8,18),traje,0,1.42,0);
+  pieza(new THREE.TorusGeometry(.5,.07,10,24),gris,0,1.02,0).rotation.x=Math.PI/2;
+  // Panel de control en el pecho con botón azul y rojo
+  pieza(new THREE.BoxGeometry(.62,.5,.2),traje,0,1.62,.48);
+  pieza(new THREE.BoxGeometry(.24,.2,.04),gris,-.12,1.72,.6);
+  const botonAzul=pieza(new THREE.CylinderGeometry(.085,.085,.06,20),azul,-.16,1.48,.6); botonAzul.rotation.x=Math.PI/2;
+  const botonRojo=pieza(new THREE.CylinderGeometry(.085,.085,.06,20),rojo,.16,1.48,.6); botonRojo.rotation.x=Math.PI/2;
+  // Mochila trasera blanca
+  pieza(new THREE.BoxGeometry(.82,1.15,.42),traje,0,1.52,-.58);
+  pieza(new THREE.BoxGeometry(.34,.42,.05),gris,0,1.28,-.81);
+  const parche=pieza(new THREE.CylinderGeometry(.2,.2,.04,24),azul,0,1.82,-.81); parche.rotation.x=Math.PI/2;
+  // Casco blanco con visor negro (oculto desde dentro para no tapar la vista)
+  const casco=pieza(new THREE.SphereGeometry(.47,28,20),traje,0,2.32,0);
+  const visor=pieza(new THREE.SphereGeometry(.4,28,20),visorMat,0,2.32,.13);
+  casco.visible=false; visor.visible=false;
+  pieza(new THREE.TorusGeometry(.34,.07,10,24),gris,0,1.98,0).rotation.x=Math.PI/2;
+  // Brazos con franja roja, codo gris y guante (grupos con pivote en el hombro)
+  function brazo(lado){
+    const g=new THREE.Group(); g.position.set(.68*lado,1.82,0); personaje.add(g);
+    pieza(new THREE.CapsuleGeometry(.19,.5,6,14),traje,0,-.34,0,g);
+    pieza(new THREE.TorusGeometry(.2,.045,8,18),rojo,0,-.3,0,g).rotation.x=Math.PI/2;
+    pieza(new THREE.SphereGeometry(.2,16,12),gris,0,-.62,0,g);
+    pieza(new THREE.CapsuleGeometry(.17,.42,6,14),traje,0,-.9,0,g);
+    pieza(new THREE.BoxGeometry(.24,.3,.14),gris,0,-1.28,.03,g);
+    return g;
+  }
+  const brazoI=brazo(-1), brazoD=brazo(1);
+  // Piernas con franja roja, rodillera gris y bota (grupos con pivote en la cadera)
+  function pierna(lado){
+    const g=new THREE.Group(); g.position.set(.3*lado,1.0,0); personaje.add(g);
+    pieza(new THREE.CapsuleGeometry(.24,.5,6,14),traje,0,-.32,0,g);
+    pieza(new THREE.TorusGeometry(.25,.045,8,18),rojo,0,-.42,0,g).rotation.x=Math.PI/2;
+    pieza(new THREE.BoxGeometry(.34,.34,.16),gris,0,-.58,.18,g);
+    pieza(new THREE.CapsuleGeometry(.21,.42,6,14),traje,0,-.82,0,g);
+    pieza(new THREE.BoxGeometry(.34,.2,.58),gris,0,-1.08,.1,g);
+    return g;
+  }
+  const piernaI=pierna(-1), piernaD=pierna(1);
   personaje.position.set(0,0,0);
   escena.add(personaje);
 
@@ -161,11 +196,13 @@ document.getElementById('jugar').addEventListener('click',()=>{
     }
     if((teclas[' ']||teclas['spacebar'])&&enSuelo){velocidadSalto=.32;enSuelo=false;}
     if(!enSuelo){
+      piernaI.rotation.x=-.7; piernaD.rotation.x=.45;
+      brazoI.rotation.x=-1.9; brazoD.rotation.x=-1.9;
       saltoY+=velocidadSalto;
       velocidadSalto-=.018;
       if(saltoY<=0){saltoY=0;velocidadSalto=0;enSuelo=true;}
     }
-    personaje.visible=false;
+    personaje.visible=true; personaje.rotation.y=angulo;
     personaje.position.y=alturaTerreno(personaje.position.x,personaje.position.z)+saltoY;
     const ojos=personaje.position.y+2.25;
     camara.position.set(personaje.position.x,ojos,personaje.position.z);
