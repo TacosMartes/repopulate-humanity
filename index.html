@@ -146,16 +146,16 @@ document.getElementById('jugar').addEventListener('click',()=>{
   rueda.position.set(1.35,1.35,.16); bisagra.add(rueda);
   capsula.position.set(6,alturaTerreno(6,8),8);
   capsula.rotation.y=-.4;
-  capsula.scale.set(1.75,1.75,1.75);
+  capsula.scale.set(2.6,2.6,2.6);
   escena.add(capsula);
   let dentroCapsula=false, puertaAbierta=0;
   const avisoCapsula=document.createElement('div');
   avisoCapsula.style.cssText='position:fixed;left:50%;bottom:9rem;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;padding:.6rem 1.1rem;border-radius:999px;display:none;z-index:16;white-space:nowrap';
   document.body.appendChild(avisoCapsula);
-  function cercaCapsula(){return Math.hypot(personaje.position.x-6,personaje.position.z-8)<9;}
+  function cercaCapsula(){return Math.hypot(personaje.position.x-6,personaje.position.z-8)<13;}
   function entrarSalirCapsula(){
-    if(dentroCapsula){dentroCapsula=false;personaje.position.set(1.5,personaje.position.y,15);}
-    else if(cercaCapsula()){dentroCapsula=true;personaje.position.set(6,personaje.position.y,10.5);}
+    if(dentroCapsula){dentroCapsula=false;personaje.position.set(-1,personaje.position.y,19);}
+    else if(cercaCapsula()){dentroCapsula=true;personaje.position.set(6,personaje.position.y,12);}
   }
   addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e')entrarSalirCapsula();});
 
@@ -396,8 +396,8 @@ document.getElementById('jugar').addEventListener('click',()=>{
     personaje.visible=true; personaje.rotation.y=angulo;
     if(dentroCapsula){
       const dx=personaje.position.x-6,dz=personaje.position.z-8,d=Math.hypot(dx,dz);
-      if(d>3.1){personaje.position.x=6+dx/d*3.1;personaje.position.z=8+dz/d*3.1;}
-      personaje.position.y=alturaTerreno(6,8)+1.85+saltoY;
+      if(d>4.7){personaje.position.x=6+dx/d*4.7;personaje.position.z=8+dz/d*4.7;}
+      personaje.position.y=alturaTerreno(6,8)+2.75+saltoY;
     }
     else personaje.position.y=alturaTerreno(personaje.position.x,personaje.position.z)+saltoY;
     const ojos=personaje.position.y+2.25;
