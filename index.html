@@ -29,7 +29,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   const ayuda=document.createElement('div'); ayuda.id='ayuda';
   const esMovil=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
   ayuda.textContent=esMovil?'Joystick para moverte · arrastra para mirar':'WASD para moverte · V centra y suelta el ratón';
-  if(esMovil)ayuda.style.bottom='8.5rem';
+  if(esMovil){ayuda.style.left='50%';ayuda.style.transform='translateX(-50%)';ayuda.style.bottom='auto';ayuda.style.top='.6rem';ayuda.style.fontSize='.8rem';ayuda.style.whiteSpace='nowrap';}
   document.body.appendChild(ayuda);
 
   const escena=new THREE.Scene();
@@ -266,7 +266,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   // Versión móvil: joystick, mirar arrastrando y botones táctiles
   if(esMovil){
     const joy=document.createElement('div');
-    joy.style.cssText='position:fixed;left:1.2rem;bottom:8.5rem;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);z-index:15;touch-action:none';
+    joy.style.cssText='position:fixed;left:1rem;bottom:16vh;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);z-index:15;touch-action:none';
     const palo=document.createElement('div');
     palo.style.cssText='position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.55);transform:translate(-50%,-50%)';
     joy.appendChild(palo); document.body.appendChild(joy);
@@ -293,8 +293,8 @@ document.getElementById('jugar').addEventListener('click',()=>{
       if(alSoltar){b.addEventListener('pointerup',alSoltar);b.addEventListener('pointercancel',alSoltar);b.addEventListener('pointerleave',alSoltar);}
       document.body.appendChild(b); return b;
     }
-    botonTactil('⬆️','right:1.2rem;bottom:10.5rem',()=>tactil.saltar=true,()=>tactil.saltar=false);
-    botonTactil('🏃','right:6rem;bottom:8.5rem',()=>tactil.correr=true,()=>tactil.correr=false);
+    botonTactil('⬆️','right:1rem;bottom:30vh',()=>tactil.saltar=true,()=>tactil.saltar=false);
+    botonTactil('🏃','right:6.2rem;bottom:16vh',()=>tactil.correr=true,()=>tactil.correr=false);
     botonTactil('🎒','right:1.2rem;top:1rem;width:52px;height:52px;font-size:1.2rem',()=>{inventarioAbierto=!inventarioAbierto;inventario.style.display=inventarioAbierto?'flex':'none';});
     // Barra de objetos y energía más pequeñas en móvil
     rapida.style.transform='translateX(-50%) scale(.78)';
