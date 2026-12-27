@@ -165,14 +165,15 @@ document.getElementById('jugar').addEventListener('click',()=>{
   rueda.position.set(1.35,1.35,.16); bisagra.add(rueda);
   capsula.position.set(6,alturaTerreno(6,8),8);
   capsula.rotation.y=-.4;
+  capsula.scale.set(1.75,1.75,1.75);
   escena.add(capsula);
   let dentroCapsula=false, puertaAbierta=0;
   const avisoCapsula=document.createElement('div');
   avisoCapsula.style.cssText='position:fixed;left:50%;bottom:9rem;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;padding:.6rem 1.1rem;border-radius:999px;display:none;z-index:16;white-space:nowrap';
   document.body.appendChild(avisoCapsula);
-  function cercaCapsula(){return Math.hypot(personaje.position.x-6,personaje.position.z-8)<6.5;}
+  function cercaCapsula(){return Math.hypot(personaje.position.x-6,personaje.position.z-8)<9;}
   function entrarSalirCapsula(){
-    if(dentroCapsula){dentroCapsula=false;personaje.position.set(3.4,personaje.position.y,12.5);}
+    if(dentroCapsula){dentroCapsula=false;personaje.position.set(1.5,personaje.position.y,15);}
     else if(cercaCapsula()){dentroCapsula=true;}
   }
   addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e')entrarSalirCapsula();});
@@ -403,7 +404,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
     avisoCapsula.style.display=(cercaCapsula()||dentroCapsula)?'block':'none';
     avisoCapsula.textContent=dentroCapsula?(esMovil?'🚪 Toca la puerta para salir':'Pulsa E para salir de la cápsula'):(esMovil?'🚪 Toca la puerta para entrar':'Pulsa E para entrar en la cápsula');
     personaje.visible=true; personaje.rotation.y=angulo;
-    if(dentroCapsula){personaje.position.set(6,alturaTerreno(6,8)+.75,7.3);piernaI.rotation.x=-1.4;piernaD.rotation.x=-1.4;}
+    if(dentroCapsula){personaje.position.set(6,alturaTerreno(6,8)+1.35,6.8);piernaI.rotation.x=-1.4;piernaD.rotation.x=-1.4;}
     else personaje.position.y=alturaTerreno(personaje.position.x,personaje.position.z)+saltoY;
     const ojos=personaje.position.y+2.25;
     camara.position.set(personaje.position.x,ojos,personaje.position.z);
