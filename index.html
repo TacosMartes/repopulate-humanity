@@ -29,7 +29,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   const ayuda=document.createElement('div'); ayuda.id='ayuda';
   const esMovil=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
   ayuda.textContent=esMovil?'Joystick para moverte · arrastra para mirar':'WASD para moverte · V centra y suelta el ratón';
-  if(esMovil){ayuda.style.left='50%';ayuda.style.transform='translateX(-50%)';ayuda.style.bottom='auto';ayuda.style.top='.6rem';ayuda.style.fontSize='.8rem';ayuda.style.whiteSpace='nowrap';}
+  if(esMovil)ayuda.style.display='none';
   document.body.appendChild(ayuda);
 
   const escena=new THREE.Scene();
