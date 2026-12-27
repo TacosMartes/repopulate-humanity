@@ -174,7 +174,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   function cercaCapsula(){return Math.hypot(personaje.position.x-6,personaje.position.z-8)<9;}
   function entrarSalirCapsula(){
     if(dentroCapsula){dentroCapsula=false;personaje.position.set(1.5,personaje.position.y,15);}
-    else if(cercaCapsula()){dentroCapsula=true;}
+    else if(cercaCapsula()){dentroCapsula=true;personaje.position.set(6,personaje.position.y,10.5);}
   }
   addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e')entrarSalirCapsula();});
 
@@ -379,7 +379,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
     if(teclas['a']||teclas['arrowleft'])mx+=1;
     if(teclas['d']||teclas['arrowright'])mx-=1;
     mx-=tactil.x; mz+=tactil.y;
-    if((mx||mz)&&!dentroCapsula){
+    if(mx||mz){
       const dir=Math.atan2(mx,mz)+angulo;
       personaje.position.x+=Math.sin(dir)*velocidad;
       personaje.position.z+=Math.cos(dir)*velocidad;
@@ -404,7 +404,11 @@ document.getElementById('jugar').addEventListener('click',()=>{
     avisoCapsula.style.display=(cercaCapsula()||dentroCapsula)?'block':'none';
     avisoCapsula.textContent=dentroCapsula?(esMovil?'🚪 Toca la puerta para salir':'Pulsa E para salir de la cápsula'):(esMovil?'🚪 Toca la puerta para entrar':'Pulsa E para entrar en la cápsula');
     personaje.visible=true; personaje.rotation.y=angulo;
-    if(dentroCapsula){personaje.position.set(6,alturaTerreno(6,8)+1.35,6.8);piernaI.rotation.x=-1.4;piernaD.rotation.x=-1.4;}
+    if(dentroCapsula){
+      const dx=personaje.position.x-6,dz=personaje.position.z-8,d=Math.hypot(dx,dz);
+      if(d>3.1){personaje.position.x=6+dx/d*3.1;personaje.position.z=8+dz/d*3.1;}
+      personaje.position.y=alturaTerreno(6,8)+1.85+saltoY;
+    }
     else personaje.position.y=alturaTerreno(personaje.position.x,personaje.position.z)+saltoY;
     const ojos=personaje.position.y+2.25;
     camara.position.set(personaje.position.x,ojos,personaje.position.z);
