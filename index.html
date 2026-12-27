@@ -83,28 +83,9 @@ document.getElementById('jugar').addEventListener('click',()=>{
 
 
 
-  // Nave gigante estrellada en Marte
-  const nave=new THREE.Group();
-  const cascoNave=new THREE.MeshStandardMaterial({color:0xd8dde6,roughness:.45,metalness:.55});
+
   const oscuroNave=new THREE.MeshStandardMaterial({color:0x2c313a,roughness:.6,metalness:.4});
   const naranjaNave=new THREE.MeshStandardMaterial({color:0xff7a1a,roughness:.5});
-  function parteNave(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);nave.add(m);return m;}
-  const fuselaje=parteNave(new THREE.CylinderGeometry(9,11,95,24),cascoNave,0,10,0);
-  fuselaje.rotation.z=Math.PI/2.25;
-  const morro=parteNave(new THREE.ConeGeometry(9,26,24),naranjaNave,52,26,0);
-  morro.rotation.z=-Math.PI/2.25;
-  parteNave(new THREE.BoxGeometry(34,3,44),oscuroNave,-34,22,0).rotation.z=.35;
-  parteNave(new THREE.BoxGeometry(30,3,38),oscuroNave,-30,4,0).rotation.z=-.25;
-  for(const lado of[-1,1]){
-    const motor=parteNave(new THREE.CylinderGeometry(4.5,6,18,18),oscuroNave,-52,2,13*lado);
-    motor.rotation.z=Math.PI/2.1;
-    const ventana=parteNave(new THREE.BoxGeometry(16,2.4,.6),new THREE.MeshStandardMaterial({color:0x9fe8ff,emissive:0x1c5f7a}),18,17,9.6*lado);
-  }
-  parteNave(new THREE.BoxGeometry(20,12,16),cascoNave,-8,20,0).rotation.z=.2;
-  nave.position.set(95,alturaTerreno(95,-70)+2,-70);
-  nave.rotation.y=-.55; nave.rotation.z=.06;
-  escena.add(nave);
-
   // Cápsula salvavidas donde empiezas: detallada y se puede entrar
   const capsula=new THREE.Group();
   const blancoCapsula=new THREE.MeshStandardMaterial({color:0xf4f4f6,roughness:.35,metalness:.35});
