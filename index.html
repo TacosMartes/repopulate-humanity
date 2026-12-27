@@ -180,6 +180,17 @@ document.getElementById('jugar').addEventListener('click',()=>{
     escena.add(t);
   }
 
+
+  // Oro en la superficie: poco, vetas doradas brillantes
+  const oroMat=new THREE.MeshStandardMaterial({color:0xffc933,roughness:.2,metalness:1,emissive:0x664d00});
+  for(let i=0;i<25;i++){
+    const o=new THREE.Mesh(new THREE.DodecahedronGeometry(.5,0),oroMat);
+    const so=.4+Math.random()*.8; o.scale.set(so,so*.55,so);
+    o.position.set((Math.random()-.5)*1500,0,(Math.random()-.5)*1500);
+    o.position.y=alturaTerreno(o.position.x,o.position.z)+so*.16;
+    o.rotation.y=Math.random()*Math.PI;
+    escena.add(o);
+  }
   // Arena en el cielo: polvo marciano flotando
   const numGranos=2500;
   const arenaGeo=new THREE.BufferGeometry();
