@@ -176,7 +176,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
 
 
   const barra=document.createElement('div');
-  barra.style.cssText='position:fixed;left:1rem;top:1rem;width:240px;height:18px;background:rgba(0,0,0,.55);border-radius:999px;overflow:hidden';
+  barra.style.cssText='position:fixed;left:50%;bottom:4.6rem;transform:translateX(-50%);width:340px;max-width:90vw;height:18px;background:rgba(0,0,0,.55);border-radius:999px;overflow:hidden';
   const relleno=document.createElement('div');
   relleno.style.cssText='height:100%;width:100%;background:#37d67a;border-radius:999px;transition:width .1s';
   barra.appendChild(relleno); document.body.appendChild(barra);
