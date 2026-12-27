@@ -27,7 +27,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   document.getElementById('inicio').style.display='none';
   const zona=document.getElementById('juego'); zona.style.display='block';
   const ayuda=document.createElement('div'); ayuda.id='ayuda';
-  ayuda.textContent='WASD o flechas para moverte · Arrastra para mirar desde el casco';
+  ayuda.textContent='WASD para moverte · V centra el ratón en el juego · Esc lo suelta';
   document.body.appendChild(ayuda);
 
   const escena=new THREE.Scene();
@@ -96,6 +96,19 @@ document.getElementById('jugar').addEventListener('click',()=>{
     if(!arrastrando)return;
     angulo-=(e.clientX-px)*.005; alto=Math.min(1.2,Math.max(-1.2,alto-(e.clientY-py)*.005));
     px=e.clientX;py=e.clientY;
+  });
+
+  let ratonCentrado=false;
+  addEventListener('keydown',e=>{
+    if(e.key.toLowerCase()==='v' && !ratonCentrado) el.requestPointerLock();
+  });
+  document.addEventListener('pointerlockchange',()=>{
+    ratonCentrado=document.pointerLockElement===el;
+  });
+  addEventListener('mousemove',e=>{
+    if(!ratonCentrado)return;
+    angulo-=e.movementX*.0025;
+    alto=Math.min(1.2,Math.max(-1.2,alto-e.movementY*.0025));
   });
   el.addEventListener('wheel',e=>{distancia=Math.min(60,Math.max(7,distancia+e.deltaY*.03));},{passive:true});
   addEventListener('resize',()=>{camara.aspect=innerWidth/innerHeight;camara.updateProjectionMatrix();render.setSize(innerWidth,innerHeight);});
