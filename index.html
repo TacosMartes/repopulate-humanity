@@ -104,6 +104,19 @@ document.getElementById('jugar').addEventListener('click',()=>{
   parteCapsula(new THREE.BoxGeometry(.45,.16,.45),oscuroNave,0,1.32,-.7);
   parteCapsula(new THREE.BoxGeometry(.45,.65,.14),oscuroNave,0,1.7,-.95);
   const pantallaMat=new THREE.MeshStandardMaterial({color:0x9fe8ff,emissive:0x2a9fd8,emissiveIntensity:1.4});
+
+  // Fabricador estilo Subnautica dentro de la cápsula
+  const fabricador=new THREE.Group();
+  fabricador.position.set(-1.55,1.15,-.4); fabricador.rotation.y=Math.PI/2.4;
+  capsula.add(fabricador);
+  function parteFab(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);fabricador.add(m);return m;}
+  parteFab(new THREE.BoxGeometry(.62,.95,.22),blancoCapsula,0,.48,0);
+  parteFab(new THREE.BoxGeometry(.5,.7,.06),interiorMat,0,.52,.12);
+  const holoMat=new THREE.MeshStandardMaterial({color:0x54d8ff,emissive:0x1e9fd8,emissiveIntensity:1.8,transparent:true,opacity:.85});
+  const holo=parteFab(new THREE.OctahedronGeometry(.17,0),holoMat,0,.55,.34);
+  parteFab(new THREE.TorusGeometry(.26,.025,8,28),holoMat,0,.55,.34).rotation.x=Math.PI/2;
+  parteFab(new THREE.BoxGeometry(.5,.1,.3),oscuroNave,0,.06,.1);
+  const luzFab=new THREE.PointLight(0x54d8ff,3,3); luzFab.position.set(0,.6,.5); fabricador.add(luzFab);
   const luzCapsula=new THREE.PointLight(0xffe2b0,14,9); luzCapsula.position.set(0,3.7,0); capsula.add(luzCapsula);
   // Ventanillas redondas con marco
   for(const a of[-.9,.9,2.6]){
@@ -387,6 +400,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
     }
     puertaAbierta=0;
     bisagra.rotation.y=puertaAbierta;
+    holo.rotation.y+=.03; holo.position.y=.55+Math.sin(performance.now()*.003)*.04;
     baliza.material.emissiveIntensity=(Math.sin(performance.now()*.006)>0)?2.4:.2;
     avisoCapsula.style.display=(cercaCapsula()||dentroCapsula)?'block':'none';
     avisoCapsula.textContent=dentroCapsula?(esMovil?'🚪 Toca la puerta para salir':'Pulsa E para salir de la cápsula'):(esMovil?'🚪 Toca la puerta para entrar':'Pulsa E para entrar en la cápsula');
