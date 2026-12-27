@@ -186,15 +186,15 @@ document.getElementById('jugar').addEventListener('click',()=>{
   const objetos=['🔦 Linterna','⛏️ Pico','🧪 Muestra','🔋 Batería','🩹 Botiquín'];
   let seleccionado=0;
   const rapida=document.createElement('div');
-  rapida.style.cssText='position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);display:flex;gap:.5rem';
+  rapida.style.cssText='position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);display:flex;gap:.35rem;background:rgba(8,30,44,.72);padding:.45rem;border-radius:1rem;border:1px solid rgba(120,220,255,.45);box-shadow:0 0 18px rgba(60,200,255,.35)';
   const casillas=objetos.map((o,i)=>{
     const c=document.createElement('div');
-    c.textContent=(i+1)+' '+o;
-    c.style.cssText='background:rgba(0,0,0,.55);color:#fff;padding:.6rem .8rem;border-radius:.7rem;border:2px solid transparent;font-size:.95rem';
+    c.innerHTML='<div style="font-size:1.7rem;line-height:1">'+o.split(' ')[0]+'</div><div style="font-size:.68rem;opacity:.9">'+o.split(' ').slice(1).join(' ')+'</div><div style="position:absolute;top:.18rem;left:.35rem;font-size:.65rem;color:#9fe8ff">'+(i+1)+'</div>';
+    c.style.cssText='position:relative;width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(16,70,95,.55);color:#e8fbff;border-radius:.8rem;border:2px solid rgba(120,220,255,.25)';
     rapida.appendChild(c); return c;
   });
   document.body.appendChild(rapida);
-  function pintarRapida(){casillas.forEach((c,i)=>c.style.borderColor=i===seleccionado?'#37d67a':'transparent');}
+  function pintarRapida(){casillas.forEach((c,i)=>{c.style.borderColor=i===seleccionado?'#6ee7ff':'rgba(120,220,255,.25)';c.style.background=i===seleccionado?'rgba(30,140,180,.75)':'rgba(16,70,95,.55)';c.style.boxShadow=i===seleccionado?'0 0 14px rgba(110,231,255,.8)':'none';});}
   pintarRapida();
   const inventario=document.createElement('div');
   inventario.style.cssText='position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,18,.72);z-index:20';
