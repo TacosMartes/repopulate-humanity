@@ -181,6 +181,34 @@ document.getElementById('jugar').addEventListener('click',()=>{
   relleno.style.cssText='height:100%;width:100%;background:#37d67a;border-radius:999px;transition:width .1s';
   barra.appendChild(relleno); document.body.appendChild(barra);
   let energia=100;
+
+  // Inventario (Q) y barra rápida de objetos (1-5)
+  const objetos=['🔦 Linterna','⛏️ Pico','🧪 Muestra','🔋 Batería','🩹 Botiquín'];
+  let seleccionado=0;
+  const rapida=document.createElement('div');
+  rapida.style.cssText='position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);display:flex;gap:.5rem';
+  const casillas=objetos.map((o,i)=>{
+    const c=document.createElement('div');
+    c.textContent=(i+1)+' '+o;
+    c.style.cssText='background:rgba(0,0,0,.55);color:#fff;padding:.6rem .8rem;border-radius:.7rem;border:2px solid transparent;font-size:.95rem';
+    rapida.appendChild(c); return c;
+  });
+  document.body.appendChild(rapida);
+  function pintarRapida(){casillas.forEach((c,i)=>c.style.borderColor=i===seleccionado?'#37d67a':'transparent');}
+  pintarRapida();
+  const inventario=document.createElement('div');
+  inventario.style.cssText='position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,18,.72);z-index:20';
+  inventario.innerHTML='<div style="background:#171d33;padding:1.4rem;border-radius:1rem;min-width:280px;color:#fff"><h2 style="margin-top:0">🎒 Inventario</h2>'+
+    objetos.map(o=>'<div style="padding:.55rem .7rem;background:rgba(255,255,255,.08);border-radius:.6rem;margin:.4rem 0">'+o+'</div>').join('')+
+    '<p style="opacity:.8">Pulsa Q para cerrar · 1-5 para elegir objeto</p></div>';
+  document.body.appendChild(inventario);
+  let inventarioAbierto=false;
+  addEventListener('keydown',e=>{
+    const t=e.key.toLowerCase();
+    if(t==='q'){inventarioAbierto=!inventarioAbierto;inventario.style.display=inventarioAbierto?'flex':'none';}
+    const n=parseInt(t);
+    if(n>=1&&n<=objetos.length){seleccionado=n-1;pintarRapida();}
+  });
   let saltoY=0,velocidadSalto=0,enSuelo=true;
   (function animar(){
     requestAnimationFrame(animar);
