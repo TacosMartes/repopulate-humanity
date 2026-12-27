@@ -103,10 +103,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   parteCapsula(new THREE.CylinderGeometry(2.15,2.15,.18,28),interiorMat,0,1.05,0);
   parteCapsula(new THREE.BoxGeometry(.45,.16,.45),oscuroNave,0,1.32,-.7);
   parteCapsula(new THREE.BoxGeometry(.45,.65,.14),oscuroNave,0,1.7,-.95);
-  parteCapsula(new THREE.BoxGeometry(.8,.5,.2),interiorMat,0,1.75,.9).rotation.x=-.35;
   const pantallaMat=new THREE.MeshStandardMaterial({color:0x9fe8ff,emissive:0x2a9fd8,emissiveIntensity:1.4});
-  parteCapsula(new THREE.BoxGeometry(.55,.4,.06),pantallaMat,-.38,2.32,1.12).rotation.x=-.35;
-  parteCapsula(new THREE.BoxGeometry(.55,.4,.06),new THREE.MeshStandardMaterial({color:0xa8ffb0,emissive:0x2ad84f,emissiveIntensity:1.2}),.38,2.32,1.12).rotation.x=-.35;
   const luzCapsula=new THREE.PointLight(0xffe2b0,14,9); luzCapsula.position.set(0,3.7,0); capsula.add(luzCapsula);
   // Ventanillas redondas con marco
   for(const a of[-.9,.9,2.6]){
