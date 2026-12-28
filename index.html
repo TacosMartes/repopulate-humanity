@@ -12,7 +12,7 @@ h1{font-size:clamp(2rem,8vw,4rem);margin:0}
 #juego{position:fixed;inset:0;display:none}
 #ayuda{position:fixed;left:1rem;bottom:1rem;background:rgba(0,0,0,.55);padding:.7rem 1rem;border-radius:.8rem;font-size:.95rem}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <div id="inicio">
@@ -23,6 +23,7 @@ h1{font-size:clamp(2rem,8vw,4rem);margin:0}
 <div id="juego"></div>
 <script type="module">
 import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 document.getElementById('jugar').addEventListener('click',()=>{
   document.getElementById('inicio').style.display='none';
   const zona=document.getElementById('juego'); zona.style.display='block';
@@ -328,6 +329,15 @@ document.getElementById('jugar').addEventListener('click',()=>{
   personaje.position.set(0,0,0);
   escena.add(personaje);
 
+
+  // Modelo 3D del astronauta (astronauta.glb en el repositorio)
+  let modeloAstronauta=null;
+  new GLTFLoader().load('astronauta.glb',gltf=>{
+    modeloAstronauta=gltf.scene;
+    modeloAstronauta.scale.set(1.45,1.45,1.45);
+    personaje.children.slice().forEach(h=>h.visible=false);
+    personaje.add(modeloAstronauta);
+  },undefined,()=>{});
   const teclas={};
   const tactil={x:0,y:0,correr:false,saltar:false};
   addEventListener('keydown',e=>teclas[e.key.toLowerCase()]=true);
@@ -497,6 +507,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
     avisoCapsula.style.display=(cercaCapsula()||dentroCapsula)?'block':'none';
     avisoCapsula.textContent=dentroCapsula?(esMovil?'🚪 Toca la puerta para salir':'Pulsa E para salir de la cápsula'):(esMovil?'🚪 Toca la puerta para entrar':'Pulsa E para entrar en la cápsula');
     personaje.visible=true; personaje.rotation.y=angulo;
+    if(modeloAstronauta)modeloAstronauta.position.y=(mx||mz)?Math.abs(Math.sin(performance.now()*.012))*.09:0;
     if(dentroCapsula){
       const dx=personaje.position.x-6,dz=personaje.position.z-8,d=Math.hypot(dx,dz);
       if(d>4.7){personaje.position.x=6+dx/d*4.7;personaje.position.z=8+dz/d*4.7;}
