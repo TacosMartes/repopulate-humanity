@@ -611,6 +611,9 @@ document.getElementById('jugar').addEventListener('click',()=>{
       const dx=personaje.position.x-6,dz=personaje.position.z-8,d=Math.hypot(dx,dz);
       if(d>4.7){personaje.position.x=6+dx/d*4.7;personaje.position.z=8+dz/d*4.7;}
       personaje.position.y=alturaTerreno(6,8)+2.75+saltoY;
+    }else if(capaActual===0){
+      const dx=personaje.position.x-6,dz=personaje.position.z-8,d=Math.hypot(dx,dz);
+      if(d<5.9&&d>0){personaje.position.x=6+dx/d*5.9;personaje.position.z=8+dz/d*5.9;}
     }
     else if(capaActual>0){
       const d=Math.hypot(personaje.position.x,personaje.position.z);
