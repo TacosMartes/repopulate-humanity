@@ -384,6 +384,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
     const esqueleto=new THREE.Skeleton([raiz,brazoI,brazoD,piernaI,piernaD]);
     gltf.scene.traverse(obj=>{
       if(!obj.isMesh)return;
+      if(/casco|visor|marco|junta|auricular/.test(obj.name))return;
       const geo=obj.geometry.clone();
       const posA=geo.attributes.position, n=posA.count;
       const idx=new Uint16Array(n*4), peso=new Float32Array(n*4);
