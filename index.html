@@ -331,12 +331,40 @@ document.getElementById('jugar').addEventListener('click',()=>{
 
 
   // Modelo 3D del astronauta (astronauta.glb en el repositorio)
-  let modeloAstronauta=null;
+  let modeloAstronauta=null, huesos=null;
   new GLTFLoader().load('astronauta.glb',gltf=>{
-    modeloAstronauta=gltf.scene;
-    modeloAstronauta.scale.set(1.45,1.45,1.45);
+    // Rig automático: huesos en hombros y caderas según la posición de cada vértice
+    const grupo=new THREE.Group(); grupo.scale.set(1.45,1.45,1.45);
+    const raiz=new THREE.Bone(); raiz.position.set(0,1,0);
+    function hueso(x,y,z){const b=new THREE.Bone();b.position.set(x,y,z);b.rotation.order='ZXY';raiz.add(b);return b;}
+    const brazoI=hueso(-.28,.42,0), brazoD=hueso(.28,.42,0);
+    const piernaI=hueso(-.14,-.02,0), piernaD=hueso(.14,-.02,0);
+    grupo.add(raiz);
+    const esqueleto=new THREE.Skeleton([raiz,brazoI,brazoD,piernaI,piernaD]);
+    gltf.scene.traverse(obj=>{
+      if(!obj.isMesh)return;
+      const geo=obj.geometry.clone();
+      const posA=geo.attributes.position, n=posA.count;
+      const idx=new Uint16Array(n*4), peso=new Float32Array(n*4);
+      for(let i=0;i<n;i++){
+        const x=posA.getX(i),y=posA.getY(i);
+        let huesoIdx=0,p=1;
+        if(y>1.18&&Math.abs(x)>.24){huesoIdx=x<0?1:2;p=Math.min(1,(Math.abs(x)-.24)/.14);}
+        else if(y<1.02&&Math.abs(x)>.05){huesoIdx=x<0?3:4;p=Math.min(1,(1.02-y)/.18);}
+        idx[i*4]=huesoIdx; idx[i*4+1]=0;
+        peso[i*4]=p; peso[i*4+1]=1-p;
+      }
+      geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(idx,4));
+      geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(peso,4));
+      const malla=new THREE.SkinnedMesh(geo,obj.material);
+      malla.frustumCulled=false;
+      grupo.add(malla);
+      malla.bind(esqueleto);
+    });
+    huesos={brazoI,brazoD,piernaI,piernaD};
+    modeloAstronauta=grupo;
     personaje.children.slice().forEach(h=>h.visible=false);
-    personaje.add(modeloAstronauta);
+    personaje.add(grupo);
   },undefined,()=>{});
   const teclas={};
   const tactil={x:0,y:0,correr:false,saltar:false};
@@ -507,7 +535,13 @@ document.getElementById('jugar').addEventListener('click',()=>{
     avisoCapsula.style.display=(cercaCapsula()||dentroCapsula)?'block':'none';
     avisoCapsula.textContent=dentroCapsula?(esMovil?'🚪 Toca la puerta para salir':'Pulsa E para salir de la cápsula'):(esMovil?'🚪 Toca la puerta para entrar':'Pulsa E para entrar en la cápsula');
     personaje.visible=true; personaje.rotation.y=angulo;
-    if(modeloAstronauta)modeloAstronauta.position.y=(mx||mz)?Math.abs(Math.sin(performance.now()*.012))*.09:0;
+    if(modeloAstronauta&&huesos){
+      const pasoM=(mx||mz)?Math.sin(performance.now()*(corriendo?.02:.012))*(corriendo?.8:.5):0;
+      huesos.piernaI.rotation.x=pasoM; huesos.piernaD.rotation.x=-pasoM;
+      huesos.brazoI.rotation.z=enSuelo?1.25:.35; huesos.brazoD.rotation.z=enSuelo?-1.25:-.35;
+      huesos.brazoI.rotation.x=enSuelo?-pasoM*.8:0; huesos.brazoD.rotation.x=enSuelo?pasoM*.8:0;
+      modeloAstronauta.position.y=(mx||mz)?Math.abs(Math.sin(performance.now()*.012))*.07:0;
+    }
     if(dentroCapsula){
       const dx=personaje.position.x-6,dz=personaje.position.z-8,d=Math.hypot(dx,dz);
       if(d>4.7){personaje.position.x=6+dx/d*4.7;personaje.position.z=8+dz/d*4.7;}
