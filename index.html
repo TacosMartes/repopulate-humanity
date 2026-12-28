@@ -394,8 +394,8 @@ document.getElementById('jugar').addEventListener('click',()=>{
       for(let i=0;i<n;i++){
         const x=posA.getX(i),y=posA.getY(i);
         let huesoIdx=0,p=1;
-        if(y>1.18&&Math.abs(x)>.24){huesoIdx=x<0?1:2;p=Math.min(1,(Math.abs(x)-.24)/.30);}
-        else if(y<1.02&&Math.abs(x)>.05){huesoIdx=x<0?3:4;p=Math.min(1,(1.02-y)/.35);}
+        if(y>1.18&&Math.abs(x)>.24){huesoIdx=x<0?1:2;p=Math.min(1,(Math.abs(x)-.22)/.08);}
+        else if(y<1.02&&Math.abs(x)>.05){huesoIdx=x<0?3:4;p=Math.min(1,(1.02-y)/.12);}
         idx[i*4]=huesoIdx; idx[i*4+1]=0;
         peso[i*4]=p; peso[i*4+1]=1-p;
       }
@@ -592,7 +592,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
       huesos.piernaI.rotation.x=pasoM; huesos.piernaD.rotation.x=-pasoM;
       huesos.brazoI.rotation.z=enSuelo?1.25:.35; huesos.brazoD.rotation.z=enSuelo?-1.25:-.35;
       huesos.brazoI.rotation.x=enSuelo?-pasoM*.8:0; huesos.brazoD.rotation.x=enSuelo?pasoM*.8:0;
-      modeloAstronauta.position.y=(mx||mz)?Math.abs(Math.cos(fasePaso))*.05:0;
+      modeloAstronauta.position.y=personaje.position.y+((mx||mz)?Math.abs(Math.cos(fasePaso))*.05:0);
     }
     if(dentroCapsula){
       const dx=personaje.position.x-6,dz=personaje.position.z-8,d=Math.hypot(dx,dz);
