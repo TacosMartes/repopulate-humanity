@@ -332,7 +332,10 @@ document.getElementById('jugar').addEventListener('click',()=>{
 
   // Modelo 3D del astronauta (astronauta.glb en el repositorio)
   let modeloAstronauta=null, huesos=null;
-  new GLTFLoader().load('astronauta.glb',gltf=>{
+  Promise.all(Array.from({length:9},(_,i)=>fetch('astronauta-parte-'+i+'.txt').then(r=>r.text())))
+    .then(partes=>{const bin=atob(partes.join(''));const bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      new GLTFLoader().parse(bytes.buffer,'',gltf=>{
     // Rig automático: huesos en hombros y caderas según la posición de cada vértice
     const grupo=new THREE.Group(); grupo.scale.set(1.45,1.45,1.45);
     const raiz=new THREE.Bone(); raiz.position.set(0,1,0);
@@ -365,7 +368,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
     modeloAstronauta=grupo;
     personaje.children.slice().forEach(h=>h.visible=false);
     personaje.add(grupo);
-  },undefined,()=>{});
+  },()=>{});}).catch(()=>{});
   const teclas={};
   const tactil={x:0,y:0,correr:false,saltar:false};
   addEventListener('keydown',e=>teclas[e.key.toLowerCase()]=true);
