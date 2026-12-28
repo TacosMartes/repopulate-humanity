@@ -109,7 +109,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
 
   // Fabricador estilo Subnautica dentro de la cápsula
   const fabricador=new THREE.Group();
-  fabricador.position.set(-1.55,1.15,-.4); fabricador.rotation.y=Math.PI/2.4;
+  fabricador.position.set(-1.3,1.15,-.35); fabricador.rotation.y=Math.PI/2.4;
   capsula.add(fabricador);
   function parteFab(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);fabricador.add(m);return m;}
   parteFab(new THREE.BoxGeometry(.62,.95,.22),blancoCapsula,0,.48,0);
@@ -162,7 +162,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
   escena.add(capsula);
 
   // Mejoras de la cápsula estilo Lifepod: taquilla, radio, botiquín, escalera y luces
-  const taquilla=new THREE.Group(); taquilla.position.set(1.55,1.15,-.5); taquilla.rotation.y=-Math.PI/2.4; capsula.add(taquilla);
+  const taquilla=new THREE.Group(); taquilla.position.set(1.3,1.15,-.4); taquilla.rotation.y=-Math.PI/2.4; capsula.add(taquilla);
   const cuerpoTaq=new THREE.Mesh(new THREE.BoxGeometry(.62,1.05,.3),blancoCapsula); cuerpoTaq.position.y=.53; taquilla.add(cuerpoTaq);
   for(let i=0;i<3;i++){
     const cajon=new THREE.Mesh(new THREE.BoxGeometry(.5,.26,.05),i===1?naranjaNave:interiorMat);
@@ -170,28 +170,28 @@ document.getElementById('jugar').addEventListener('click',()=>{
     const asa=new THREE.Mesh(new THREE.BoxGeometry(.22,.045,.05),oscuroNave);
     asa.position.set(0,.28+i*.32,.21); taquilla.add(asa);
   }
-  const radio=new THREE.Group(); radio.position.set(.9,2.15,-1.55); radio.rotation.y=.5; capsula.add(radio);
+  const radio=new THREE.Group(); radio.position.set(.75,2.15,-1.3); radio.rotation.y=.5; capsula.add(radio);
   const cuerpoRadio=new THREE.Mesh(new THREE.BoxGeometry(.55,.38,.16),interiorMat); radio.add(cuerpoRadio);
   const pantallaRadio=new THREE.Mesh(new THREE.BoxGeometry(.42,.24,.04),new THREE.MeshStandardMaterial({color:0xffb054,emissive:0xff8c1a,emissiveIntensity:1.5}));
   pantallaRadio.position.z=.1; radio.add(pantallaRadio);
   const luzRadio=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),new THREE.MeshStandardMaterial({color:0xff3b30,emissive:0xff3b30,emissiveIntensity:2}));
   luzRadio.position.set(.2,.24,.1); radio.add(luzRadio);
-  const botiquin=new THREE.Group(); botiquin.position.set(-.9,2.1,-1.6); botiquin.rotation.y=-.5; capsula.add(botiquin);
+  const botiquin=new THREE.Group(); botiquin.position.set(-.75,2.1,-1.3); botiquin.rotation.y=-.5; capsula.add(botiquin);
   const cajaBot=new THREE.Mesh(new THREE.BoxGeometry(.5,.42,.18),blancoCapsula); botiquin.add(cajaBot);
   const cruzV=new THREE.Mesh(new THREE.BoxGeometry(.1,.3,.04),new THREE.MeshStandardMaterial({color:0xc8102e,emissive:0x7a0a1e}));
   cruzV.position.z=.11; botiquin.add(cruzV);
   const cruzH=new THREE.Mesh(new THREE.BoxGeometry(.3,.1,.04),cruzV.material);
   cruzH.position.z=.11; botiquin.add(cruzH);
   // Escalera a la escotilla superior
-  for(const lado of[-1,1])parteCapsula(new THREE.CylinderGeometry(.035,.035,2.6,8),oscuroNave,.22*lado,2.6,1.72);
-  for(let i=0;i<7;i++)parteCapsula(new THREE.CylinderGeometry(.03,.03,.44,8),oscuroNave,0,1.55+i*.36,1.72).rotation.z=Math.PI/2;
+  for(const lado of[-1,1])parteCapsula(new THREE.CylinderGeometry(.035,.035,2.6,8),oscuroNave,.22*lado,2.6,1.5);
+  for(let i=0;i<7;i++)parteCapsula(new THREE.CylinderGeometry(.03,.03,.44,8),oscuroNave,0,1.55+i*.36,1.5).rotation.z=Math.PI/2;
   // Tira de luces del techo y rejilla del suelo
   parteCapsula(new THREE.TorusGeometry(1.15,.05,8,32),new THREE.MeshStandardMaterial({color:0xfff2d8,emissive:0xffdf9e,emissiveIntensity:2}),0,3.95,0).rotation.x=Math.PI/2;
-  for(let i=-2;i<=2;i++)parteCapsula(new THREE.BoxGeometry(2.6,.03,.09),oscuroNave,0,1.16,i*.42);
+  for(let i=-2;i<=2;i++)parteCapsula(new THREE.BoxGeometry(2.1,.03,.09),oscuroNave,0,1.16,i*.42);
   // Paneles de pared y tuberías exteriores
   for(let i=0;i<6;i++){
     const a=i/6*Math.PI*2+.5;
-    parteCapsula(new THREE.BoxGeometry(.7,1.5,.06),interiorMat,Math.sin(a)*2.08,2.3,Math.cos(a)*2.08).lookAt(6+Math.sin(a)*4,2.3,8+Math.cos(a)*4);
+    parteCapsula(new THREE.BoxGeometry(.7,1.5,.06),interiorMat,Math.sin(a)*1.92,2.3,Math.cos(a)*1.92).lookAt(6+Math.sin(a)*4,2.3,8+Math.cos(a)*4);
   }
   for(const lado of[-1,1]){
     const tubo=parteCapsula(new THREE.CylinderGeometry(.11,.11,2.6,10),oscuroNave,2.45*lado,2.3,.9);
