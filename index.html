@@ -713,7 +713,12 @@ document.getElementById('jugar').addEventListener('click',()=>{
       if(d>84){personaje.position.x*=84/d;personaje.position.z*=84/d;}
       personaje.position.y=(sueloRampa!==null?sueloRampa:-ALTO_CAPA*capaActual)+saltoY;
     }
-    else personaje.position.y=(sueloRampa!==null?sueloRampa:alturaTerreno(personaje.position.x,personaje.position.z)+.45)+saltoY;
+    else{
+      let suelo=alturaTerreno(personaje.position.x,personaje.position.z);
+      for(const [ox,oz] of [[1.2,0],[-1.2,0],[0,1.2],[0,-1.2],[.85,.85],[-.85,-.85]])
+        suelo=Math.max(suelo,alturaTerreno(personaje.position.x+ox,personaje.position.z+oz));
+      personaje.position.y=(sueloRampa!==null?Math.max(sueloRampa,suelo+.1):suelo+.1)+saltoY;
+    }
     const ojos=personaje.position.y+2.35;
     camara.position.set(personaje.position.x,ojos,personaje.position.z);
     camara.lookAt(personaje.position.x+Math.sin(angulo)*Math.cos(alto),ojos+Math.sin(alto),personaje.position.z+Math.cos(angulo)*Math.cos(alto));
