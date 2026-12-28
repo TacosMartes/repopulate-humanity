@@ -247,6 +247,26 @@ document.getElementById('jugar').addEventListener('click',()=>{
     }
   }
 
+
+  // Rampas caminables estilo Minecraft (sin teletransporte)
+  function rampaVisual(x1,y1,z1,x2,y2,z2,padre){
+    const largo=Math.hypot(x2-x1,z2-z1), alto=y1-y2;
+    const geo=new THREE.PlaneGeometry(9,Math.hypot(largo,alto));
+    const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x6b4028,roughness:1,side:THREE.DoubleSide}));
+    m.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);
+    m.rotation.order='YXZ';
+    m.rotation.y=Math.atan2(x2-x1,z2-z1);
+    m.rotation.x=-Math.PI/2+Math.atan2(alto,largo);
+    padre.add(m);
+    for(const lado of[-1,1]){
+      const pared=new THREE.Mesh(new THREE.BoxGeometry(.6,3,Math.hypot(largo,alto)),rocaMat);
+      const dx=(z2-z1)/largo,dz=-(x2-x1)/largo;
+      pared.position.set((x1+x2)/2+dx*4.8*lado,(y1+y2)/2+1.2,(z1+z2)/2+dz*4.8*lado);
+      pared.rotation.y=Math.atan2(x2-x1,z2-z1);
+      pared.rotation.x=Math.atan2(alto,largo);
+      padre.add(pared);
+    }
+  }
   // 21 capas hacia abajo, cada una más profunda y distinta
   const NUM_CAPAS=21, ALTO_CAPA=42;
   const coloresCapa=[0x4a2c1c,0x45301e,0x3e2a22,0x38262a,0x33222f,0x2e2033,0x2a1e38,0x261c3d,0x221a42,0x1e1847,0x1a164c,0x171451,0x141256,0x11105b,0x0e0e60,0x0b0c65,0x090a6a,0x07086f,0x050674,0x040479,0x02027e];
@@ -285,6 +305,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
       t.position.set(Math.cos(a)*d,.35,Math.sin(a)*d);
       cueva.add(t);
     }
+    if(capa<NUM_CAPAS)rampaVisual(0,0,-80,0,-ALTO_CAPA,-20,cueva);
     const luzCueva=new THREE.PointLight(colCristal,900,190); luzCueva.position.set(0,20,0); cueva.add(luzCueva);
     const aroSubir=new THREE.Mesh(new THREE.TorusGeometry(2.6,.28,10,28),cristalMat);
     aroSubir.position.set(0,3,80); cueva.add(aroSubir);
@@ -293,17 +314,25 @@ document.getElementById('jugar').addEventListener('click',()=>{
       aroBajar.position.set(0,3,-80); cueva.add(aroBajar);
     }
   }
+  rampaVisual(60,alturaTerreno(60,60),60,18,-ALTO_CAPA,18,escena);
   let capaActual=0;
   const avisoCapa=document.createElement('div');
   avisoCapa.style.cssText='position:fixed;left:50%;top:1rem;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;padding:.5rem 1.1rem;border-radius:999px;display:none;z-index:16;white-space:nowrap';
   document.body.appendChild(avisoCapa);
   function irACapa(n){
+    if(n===capaActual)return;
     capaActual=n;
-    if(n===0){personaje.position.set(entradasCueva[0][0]+8,personaje.position.y,entradasCueva[0][1]+8);}
-    else{personaje.position.set(0,-ALTO_CAPA*n,68);angulo=Math.PI;}
     avisoCapa.style.display=n>0?'block':'none';
     avisoCapa.textContent='⛏️ Capa '+n+' de '+NUM_CAPAS+(n===NUM_CAPAS?' · ¡la más profunda!':'');
   }
+  function enRampa(x1,z1,x2,z2){
+    const dx=x2-x1,dz=z2-z1,l2=dx*dx+dz*dz;
+    let t=((personaje.position.x-x1)*dx+(personaje.position.z-z1)*dz)/l2;
+    t=Math.max(0,Math.min(1,t));
+    const px=x1+dx*t,pz=z1+dz*t;
+    return Math.hypot(personaje.position.x-px,personaje.position.z-pz)<5?t:-1;
+  }
+  let sueloRampa=null;
   // Arena en el cielo: polvo marciano flotando
   const numGranos=1200;
   const arenaGeo=new THREE.BufferGeometry();
@@ -581,12 +610,26 @@ document.getElementById('jugar').addEventListener('click',()=>{
       if(saltoY<=0){saltoY=0;velocidadSalto=0;enSuelo=true;}
     }
     puertaAbierta=0;
-    if(capaActual===0&&!dentroCapsula)for(const [ex,ez] of entradasCueva){
-      if(Math.hypot(personaje.position.x-ex,personaje.position.z-ez)<3.4){irACapa(1);break;}
-    }
-    if(capaActual>0&&Math.hypot(personaje.position.x,personaje.position.z-80)<3.4)irACapa(capaActual-1);
-    else if(capaActual>0&&capaActual<NUM_CAPAS&&Math.hypot(personaje.position.x,personaje.position.z+80)<3.4){
-      const destino=capaActual+1; irACapa(destino);
+    sueloRampa=null;
+    if(!dentroCapsula){
+      const tSup=enRampa(60,60,18,18);
+      if(tSup>=0&&(capaActual<=1)){
+        sueloRampa=alturaTerreno(60,60)*(1-tSup)-ALTO_CAPA*tSup;
+        irACapa(tSup>.55?1:0);
+      }else if(capaActual>=1&&capaActual<NUM_CAPAS){
+        const tBaj=enRampa(0,-80,0,-20);
+        if(tBaj>=0&&personaje.position.y<-ALTO_CAPA*capaActual+6){
+          sueloRampa=-ALTO_CAPA*capaActual-ALTO_CAPA*tBaj;
+          if(tBaj>.97)irACapa(capaActual+1);
+        }
+      }
+      if(capaActual>1){
+        const tSub=enRampa(0,-20,0,-80);
+        if(tSub>=0&&personaje.position.y>-ALTO_CAPA*capaActual+20){
+          sueloRampa=-ALTO_CAPA*(capaActual-1)-ALTO_CAPA*(1-tSub);
+          if(tSub>.97)irACapa(capaActual-1);
+        }
+      }
     }
     bisagra.rotation.y=puertaAbierta;
     holo.rotation.y+=.03; holo.position.y=.55+Math.sin(performance.now()*.003)*.04;
@@ -618,9 +661,9 @@ document.getElementById('jugar').addEventListener('click',()=>{
     else if(capaActual>0){
       const d=Math.hypot(personaje.position.x,personaje.position.z);
       if(d>84){personaje.position.x*=84/d;personaje.position.z*=84/d;}
-      personaje.position.y=-ALTO_CAPA*capaActual+saltoY;
+      personaje.position.y=(sueloRampa!==null?sueloRampa:-ALTO_CAPA*capaActual)+saltoY;
     }
-    else personaje.position.y=alturaTerreno(personaje.position.x,personaje.position.z)+.15+saltoY;
+    else personaje.position.y=(sueloRampa!==null?sueloRampa:alturaTerreno(personaje.position.x,personaje.position.z)+.15)+saltoY;
     const ojos=personaje.position.y+2.25;
     camara.position.set(personaje.position.x,ojos,personaje.position.z);
     camara.lookAt(personaje.position.x+Math.sin(angulo)*Math.cos(alto),ojos+Math.sin(alto),personaje.position.z+Math.cos(angulo)*Math.cos(alto));
