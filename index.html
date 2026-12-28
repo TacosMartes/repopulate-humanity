@@ -382,6 +382,9 @@ document.getElementById('jugar').addEventListener('click',()=>{
     const piernaI=hueso(-.14,-.02,0), piernaD=hueso(.14,-.02,0);
     grupo.add(raiz);
     const esqueleto=new THREE.Skeleton([raiz,brazoI,brazoD,piernaI,piernaD]);
+    // Inversas en pose de reposo (coordenadas del modelo)
+    const inv=(x,y)=>new THREE.Matrix4().makeTranslation(x,y,0);
+    esqueleto.boneInverses=[inv(0,-1),inv(.28,-1.42),inv(-.28,-1.42),inv(.14,-.98),inv(-.14,-.98)];
     gltf.scene.traverse(obj=>{
       if(!obj.isMesh)return;
       if(/casco|visor|marco|junta|auricular/.test(obj.name))return;
@@ -401,14 +404,13 @@ document.getElementById('jugar').addEventListener('click',()=>{
       const malla=new THREE.SkinnedMesh(geo,obj.material);
       malla.frustumCulled=false;
       grupo.add(malla);
-      grupo.updateMatrixWorld(true);
-      malla.bind(esqueleto,malla.matrixWorld);
+      malla.bind(esqueleto,new THREE.Matrix4());
     });
     huesos={brazoI,brazoD,piernaI,piernaD};
     modeloAstronauta=grupo;
     personaje.children.slice().forEach(h=>h.visible=false);
-    personaje.scale.set(1.45,1.45,1.45);
-    personaje.add(grupo);
+    grupo.scale.set(1.45,1.45,1.45);
+    escena.add(grupo);
   },()=>{});}).catch(()=>{});
   const teclas={};
   const tactil={x:0,y:0,correr:false,saltar:false};
@@ -580,6 +582,10 @@ document.getElementById('jugar').addEventListener('click',()=>{
     avisoCapsula.style.display=(cercaCapsula()||dentroCapsula)?'block':'none';
     avisoCapsula.textContent=dentroCapsula?(esMovil?'🚪 Toca la puerta para salir':'Pulsa E para salir de la cápsula'):(esMovil?'🚪 Toca la puerta para entrar':'Pulsa E para entrar en la cápsula');
     personaje.visible=true; personaje.rotation.y=angulo;
+    if(modeloAstronauta){
+      modeloAstronauta.position.copy(personaje.position);
+      modeloAstronauta.rotation.y=angulo;
+    }
     if(modeloAstronauta&&huesos){
       if((mx||mz)&&enSuelo)fasePaso+=corriendo?.22:.13;
       const pasoM=(mx||mz)?Math.sin(fasePaso)*(corriendo?.65:.42):0;
