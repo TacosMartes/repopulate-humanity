@@ -409,7 +409,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
     huesos={brazoI,brazoD,piernaI,piernaD};
     modeloAstronauta=grupo;
     personaje.children.slice().forEach(h=>h.visible=false);
-    grupo.scale.set(1.45,1.45,1.45);
+    grupo.scale.set(1.3,1.3,1.3);
     escena.add(grupo);
   },()=>{});}).catch(()=>{});
   const teclas={};
@@ -583,7 +583,7 @@ document.getElementById('jugar').addEventListener('click',()=>{
     avisoCapsula.textContent=dentroCapsula?(esMovil?'🚪 Toca la puerta para salir':'Pulsa E para salir de la cápsula'):(esMovil?'🚪 Toca la puerta para entrar':'Pulsa E para entrar en la cápsula');
     personaje.visible=true; personaje.rotation.y=angulo;
     if(modeloAstronauta){
-      modeloAstronauta.position.copy(personaje.position);
+      modeloAstronauta.position.set(personaje.position.x-Math.sin(angulo)*.38,personaje.position.y,personaje.position.z-Math.cos(angulo)*.38);
       modeloAstronauta.rotation.y=angulo;
     }
     if(modeloAstronauta&&huesos){
